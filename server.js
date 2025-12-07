@@ -37,27 +37,73 @@ app.get('/dashboard/analytics', (req, res) => {
     res.render('dashboard/analytics');
 });
 
-// Products routes
-app.get('/products', (req, res) => {
+// Products routes (protected)
+const { authenticate } = require('./middleware/auth');
+app.get('/products', authenticate, (req, res) => {
     res.render('products/list');
 });
 
-app.get('/products/add', (req, res) => {
+app.get('/products/add', authenticate, (req, res) => {
     res.render('products/add');
 });
 
-app.get('/products/edit/:id', (req, res) => {
+app.get('/products/edit/:id', authenticate, (req, res) => {
     res.render('products/edit');
 });
 
-// Categories routes
-app.get('/categories', (req, res) => {
+// Categories routes (protected)
+app.get('/categories', authenticate, (req, res) => {
     res.render('categories/list');
 });
 
-// Units routes
-app.get('/units', (req, res) => {
+// Units routes (protected)
+app.get('/units', authenticate, (req, res) => {
     res.render('units/list');
+});
+
+// Customers routes (protected)
+app.get('/customers', authenticate, (req, res) => {
+    res.render('customers/list');
+});
+
+// Suppliers routes (protected)
+app.get('/suppliers', authenticate, (req, res) => {
+    res.render('suppliers/list');
+});
+
+// Sales routes (protected)
+app.get('/sales', authenticate, (req, res) => {
+    res.render('sales/list');
+});
+
+// Purchases routes (protected)
+app.get('/purchases', authenticate, (req, res) => {
+    res.render('purchases/list');
+});
+
+// Expenses routes (protected)
+app.get('/expenses', authenticate, (req, res) => {
+    res.render('expenses/list');
+});
+
+// Reports routes (protected)
+app.get('/reports', authenticate, (req, res) => {
+    res.render('reports/list');
+});
+
+// Settings routes (protected)
+app.get('/settings', authenticate, (req, res) => {
+    res.render('settings/list');
+});
+
+// POS routes (protected)
+app.get('/pos', authenticate, (req, res) => {
+    res.render('pos/index');
+});
+
+// Profile routes (protected)
+app.get('/profile', authenticate, (req, res) => {
+    res.render('profile/index');
 });
 
 // Start server
