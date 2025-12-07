@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Smart Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/dashboard-style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Profile Card -->
+        <div class="profile-card">
+            <div class="profile-img">
+                <img src="/images/user-profile.png" alt="User Photo">
+            </div>
+            <div class="profile-info">
+                <h5 class="mb-0">John Doe</h5>
+                <p class="mb-0">Administrator</p>
+            </div>
+        </div>
+
+        <!-- Menu Items -->
+        <nav class="menu-nav">
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="/dashboard/analytics" class="menu-link">
+                        <i class="fas fa-home menu-icon"></i>
+                        <span class="menu-text">Home</span>
+                    </a>
+                </li>
+                <li class="menu-item active">
+                    <a href="/products" class="menu-link">
+                        <i class="fas fa-box menu-icon"></i>
+                        <span class="menu-text">Products</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/categories" class="menu-link">
+                        <i class="fas fa-tags menu-icon"></i>
+                        <span class="menu-text">Categories</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/units" class="menu-link">
+                        <i class="fas fa-balance-scale menu-icon"></i>
+                        <span class="menu-text">Units</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/sales" class="menu-link">
+                        <i class="fas fa-shopping-cart menu-icon"></i>
+                        <span class="menu-text">Sales</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/pos" class="menu-link">
+                        <i class="fas fa-cash-register menu-icon"></i>
+                        <span class="menu-text">Point of Sale</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/credit-sales" class="menu-link">
+                        <i class="fas fa-credit-card menu-icon"></i>
+                        <span class="menu-text">Credit Sales</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/overdue-credits" class="menu-link">
+                        <i class="fas fa-exclamation-circle menu-icon"></i>
+                        <span class="menu-text">Overdue Credits</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/purchases" class="menu-link">
+                        <i class="fas fa-file-invoice-dollar menu-icon"></i>
+                        <span class="menu-text">Purchases</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/expenses" class="menu-link">
+                        <i class="fas fa-money-bill-wave menu-icon"></i>
+                        <span class="menu-text">Expenses</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/customers" class="menu-link">
+                        <i class="fas fa-users menu-icon"></i>
+                        <span class="menu-text">Customers</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/suppliers" class="menu-link">
+                        <i class="fas fa-truck menu-icon"></i>
+                        <span class="menu-text">Suppliers</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/reports" class="menu-link">
+                        <i class="fas fa-chart-bar menu-icon"></i>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/settings" class="menu-link">
+                        <i class="fas fa-cog menu-icon"></i>
+                        <span class="menu-text">Settings</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/branch-requests" class="menu-link">
+                        <i class="fas fa-code-branch menu-icon"></i>
+                        <span class="menu-text">Branch Requests</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/branch-management" class="menu-link">
+                        <i class="fas fa-building menu-icon"></i>
+                        <span class="menu-text">Branch Management</span>
+                    </a>
+                </li>
+                <li class="menu-item logout-item">
+                    <a href="/auth/logout" class="menu-link">
+                        <i class="fas fa-sign-out-alt menu-icon"></i>
+                        <span class="menu-text">Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Menu Toggle Button -->
+    <button class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="brand-logo">
+                <h3>Smart Solution</h3>
+            </div>
+            <div class="top-bar-right">
+                <div class="date-time" id="currentDateTime"></div>
+                <div class="top-icons">
+                    <a href="#" class="icon-link">
+                        <i class="fas fa-globe"></i>
+                    </a>
+                    <a href="#" class="icon-link">
+                        <i class="fas fa-bell"></i>
+                    </a>
+                    <a href="#" class="icon-link">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Product Content -->
+        <div class="dashboard-content">
+            <div class="dashboard-header">
+                <div class="header-left">
+                    <i class="fas fa-plus-circle header-icon"></i>
+                    <h1 class="dashboard-title">Add New Product</h1>
+                </div>
+                <div class="header-right">
+                    <a href="/products" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Products
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Add Product Form -->
+            <div class="product-form-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Product Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productName" class="form-label">Product Name *</label>
+                                            <input type="text" class="form-control" id="productName" placeholder="Enter product name" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productCode" class="form-label">Product Code</label>
+                                            <input type="text" class="form-control" id="productCode" placeholder="Enter product code">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="category" class="form-label">Category *</label>
+                                            <select class="form-select" id="category" required>
+                                                <option selected disabled>Select category</option>
+                                                <option>Electronics</option>
+                                                <option>Clothing</option>
+                                                <option>Groceries</option>
+                                                <option>Furniture</option>
+                                                <option>Books</option>
+                                                <option>Toys</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="unit" class="form-label">Unit *</label>
+                                            <select class="form-select" id="unit" required>
+                                                <option selected disabled>Select unit</option>
+                                                <option>Pcs</option>
+                                                <option>Box</option>
+                                                <option>Kg</option>
+                                                <option>Liter</option>
+                                                <option>Meter</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="costPrice" class="form-label">Cost Price *</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" class="form-control" id="costPrice" placeholder="0.00" step="0.01" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="sellingPrice" class="form-label">Selling Price *</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" class="form-control" id="sellingPrice" placeholder="0.00" step="0.01" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="stockQuantity" class="form-label">Initial Stock Quantity *</label>
+                                            <input type="number" class="form-control" id="stockQuantity" placeholder="Enter quantity" min="0" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="minimumStock" class="form-label">Minimum Stock Level</label>
+                                            <input type="number" class="form-control" id="minimumStock" placeholder="Enter minimum level" min="0">
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <label for="description" class="form-label">Description</label>
+                                            <textarea class="form-control" id="description" rows="3" placeholder="Enter product description"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="product-image-upload">
+                                        <label class="form-label">Product Image</label>
+                                        <div class="image-preview-container">
+                                            <img id="imagePreview" src="/images/product-placeholder.png" alt="Product Image" class="img-preview">
+                                            <div class="upload-overlay">
+                                                <i class="fas fa-camera"></i>
+                                                <p>Upload Image</p>
+                                            </div>
+                                            <input type="file" id="productImage" class="file-input" accept="image/*">
+                                        </div>
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="document.getElementById('productImage').click()">
+                                                <i class="fas fa-upload me-2"></i>Choose Image
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-check mt-4">
+                                        <input class="form-check-input" type="checkbox" id="trackInventory">
+                                        <label class="form-check-label" for="trackInventory">
+                                            Track Inventory for this product
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                        <label class="form-check-label" for="isActive">
+                                            Product is Active
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions mt-4">
+                                <button type="button" class="btn btn-outline-secondary" onclick="window.location.href='/products'">
+                                    Cancel
+                                </button>
+                                <button type="reset" class="btn btn-warning">
+                                    Reset
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Product
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/dashboard-script.js"></script>
+    <script>
+        // Image preview functionality
+        document.getElementById('productImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // In a real application, this would submit the form data to the server
+            alert('Product added successfully!');
+            window.location.href = '/products';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+const db = require('../config/db');
+
+// Render products list page
+exports.getProducts = async (req, res) => {
+    try {
+        const query = `
+            SELECT p.*, c.name as category_name, u.name as unit_name
+            FROM products p
+            LEFT JOIN categories c ON p.category_id = c.id
+            LEFT JOIN units u ON p.unit_id = u.id
+            ORDER BY p.created_at DESC
+        `;
+        const result = await db.query(query);
+        const products = result.rows;
+        
+        res.render('products/list', { 
+            pageTitle: 'Products',
+            products
+        });
+    } catch (err) {
+        console.error(err);
+        res.redirect('/');
+    }
+};
+
+// Render add product page
+exports.getAddProduct = async (req, res) => {
+    try {
+        // Get categories and units for dropdowns
+        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        
+        const categories = categoriesResult.rows;
+        const units = unitsResult.rows;
+        
+        res.render('products/add', { 
+            pageTitle: 'Add Product',
+            categories,
+            units,
+            errorMessage: null,
+            oldInput: {}
+        });
+    } catch (err) {
+        console.error(err);
+        res.redirect('/products');
+    }
+};
+
+// Handle add product form submission
+exports.postAddProduct = async (req, res) => {
+    const { name, categoryId, unitId, price, stock, barcode } = req.body;
+    
+    try {
+        const query = `
+            INSERT INTO products (name, category_id, unit_id, price, stock, barcode)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING id
+        `;
+        const values = [name, categoryId, unitId, price, stock, barcode];
+        await db.query(query, values);
+        
+        res.redirect('/products');
+    } catch (err) {
+        console.error(err);
+        
+        // Get categories and units for dropdowns
+        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        
+        const categories = categoriesResult.rows;
+        const units = unitsResult.rows;
+        
+        res.status(422).render('products/add', {
+            pageTitle: 'Add Product',
+            categories,
+            units,
+            errorMessage: 'Failed to add product. Please try again.',
+            oldInput: { name, categoryId, unitId, price, stock, barcode }
+        });
+    }
+};
+
+// Render edit product page
+exports.getEditProduct = async (req, res) => {
+    const productId = req.params.id;
+    
+    try {
+        // Get product details
+        const productResult = await db.query('SELECT * FROM products WHERE id = $1', [productId]);
+        if (productResult.rows.length === 0) {
+            return res.redirect('/products');
+        }
+        const product = productResult.rows[0];
+        
+        // Get categories and units for dropdowns
+        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        
+        const categories = categoriesResult.rows;
+        const units = unitsResult.rows;
+        
+        res.render('products/edit', { 
+            pageTitle: 'Edit Product',
+            product,
+            categories,
+            units,
+            errorMessage: null
+        });
+    } catch (err) {
+        console.error(err);
+        res.redirect('/products');
+    }
+};
+
+// Handle edit product form submission
+exports.postEditProduct = async (req, res) => {
+    const productId = req.params.id;
+    const { name, categoryId, unitId, price, stock, barcode } = req.body;
+    
+    try {
+        const query = `
+            UPDATE products 
+            SET name = $1, category_id = $2, unit_id = $3, price = $4, stock = $5, barcode = $6
+            WHERE id = $7
+        `;
+        const values = [name, categoryId, unitId, price, stock, barcode, productId];
+        await db.query(query, values);
+        
+        res.redirect('/products');
+    } catch (err) {
+        console.error(err);
+        
+        // Get product details
+        const productResult = await db.query('SELECT * FROM products WHERE id = $1', [productId]);
+        const product = productResult.rows[0];
+        
+        // Get categories and units for dropdowns
+        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        
+        const categories = categoriesResult.rows;
+        const units = unitsResult.rows;
+        
+        res.status(422).render('products/edit', {
+            pageTitle: 'Edit Product',
+            product,
+            categories,
+            units,
+            errorMessage: 'Failed to update product. Please try again.'
+        });
+    }
+};
+
+// Handle delete product
+exports.deleteProduct = async (req, res) => {
+    const productId = req.params.id;
+    
+    try {
+        await db.query('DELETE FROM products WHERE id = $1', [productId]);
+        res.redirect('/products');
+    } catch (err) {
+        console.error(err);
+        res.redirect('/products');
+    }
+};
