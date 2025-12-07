@@ -26,4 +26,7 @@ router.get('/reset-password/:token', authController.getResetPassword);
 // Reset password form submission
 router.post('/reset-password/:token', authController.postResetPassword);
 
+// Logout
+router.get('/logout', authController.logout);
+
 module.exports = router;

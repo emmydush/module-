@@ -1,21 +1,30 @@
 const jwt = require('jsonwebtoken');
-require('dotenv').config();
+const User = require('../models/User');
+const TenantDb = require('../utils/tenantDb');
 
 // Authentication middleware
-const authenticate = (req, res, next) => {
-    // Get token from cookies
-    const token = req.cookies.token;
-    
-    // Check if token exists
-    if (!token) {
-        return res.redirect('/auth/login');
-    }
-    
+const authenticate = async (req, res, next) => {
     try {
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key');
+        const token = req.cookies.token;
+        
+        if (!token) {
+            return res.redirect('/auth/login');
+        }
+        
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.userId = decoded.userId;
-        req.userEmail = decoded.email;
+        
+        // Get user's business ID
+        const businessId = await User.getBusinessId(req.userId);
+        
+        // Check if business exists
+        if (!businessId) {
+            // If no business found, redirect to login
+            return res.redirect('/auth/login');
+        }
+        
+        req.businessId = businessId;
+        
         next();
     } catch (error) {
         res.redirect('/auth/login');
@@ -23,13 +32,32 @@ const authenticate = (req, res, next) => {
 };
 
 // Authorization middleware for admin users
-const authorizeAdmin = (req, res, next) => {
-    // In a real application, you would check the user's role in the database
-    // For now, we'll assume all authenticated users are admins
-    authenticate(req, res, () => {
-        // Add role checking logic here in a real application
-        next();
-    });
+const authorizeAdmin = async (req, res, next) => {
+    try {
+        // First authenticate the user
+        await authenticate(req, res, async () => {
+            // Check if user is a super admin
+            const userResult = await TenantDb.db.query(
+                'SELECT role FROM users WHERE id = $1',
+                [req.userId]
+            );
+            
+            if (userResult.rows.length === 0) {
+                return res.status(403).send('User not found');
+            }
+            
+            const user = userResult.rows[0];
+            
+            // Check if user has admin or superadmin role
+            if (user.role !== 'admin' && user.role !== 'superadmin') {
+                return res.status(403).send('Access denied. Admin rights required.');
+            }
+            
+            next();
+        });
+    } catch (error) {
+        res.status(500).send('Server error');
+    }
 };
 
 module.exports = {

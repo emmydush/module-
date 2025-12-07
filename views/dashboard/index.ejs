@@ -16,11 +16,11 @@
             <div class="profile-card rounded-3 p-3 mb-4">
                 <div class="d-flex align-items-center">
                     <div class="profile-img me-3">
-                        <img src="https://ui-avatars.com/api/?name=John+Doe&background=007BFF&color=fff&rounded=true" alt="User" class="rounded-circle">
+                        <img src="https://ui-avatars.com/api/?name=<%= typeof user !== 'undefined' && user.owner_name ? encodeURIComponent(user.owner_name) : 'User' %>&background=007BFF&color=fff&rounded=true" alt="User" class="rounded-circle">
                     </div>
                     <div class="profile-info">
-                        <h6 class="mb-0 text-white">John Doe</h6>
-                        <small class="text-muted">Administrator</small>
+                        <h6 class="mb-0 text-white"><%= typeof user !== 'undefined' && user.owner_name ? user.owner_name : 'John Doe' %></h6>
+                        <small class="text-muted"><%= typeof user !== 'undefined' && user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Administrator' %></small>
                     </div>
                 </div>
             </div>
@@ -173,9 +173,132 @@
             
             <!-- Dashboard Content -->
             <div class="container-fluid">
-                <h1>Dashboard</h1>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1>Dashboard</h1>
+                    <a href="/dashboard/analytics" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-line me-2"></i>View Analytics Dashboard
+                    </a>
+                </div>
+                
                 <p>Welcome to your Smart Inventory Management System!</p>
-                <a href="/dashboard/analytics" class="btn btn-primary">View Analytics Dashboard</a>
+                
+                <!-- Key Metrics Cards -->
+                <div class="row">
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-left-primary shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                            Total Products
+                                        </div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                            <%= typeof metrics !== 'undefined' ? metrics.totalProducts.toLocaleString() : '0' %>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-left-success shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                            Total Sales
+                                        </div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                            $<%= typeof metrics !== 'undefined' ? metrics.totalSales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0.00' %>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-left-info shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                            Today's Sales
+                                        </div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                            $<%= typeof metrics !== 'undefined' ? metrics.todaySales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0.00' %>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-left-warning shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                            Low Stock Items
+                                        </div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                            <%= typeof metrics !== 'undefined' ? metrics.lowStockItems.toLocaleString() : '0' %>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/products" class="btn btn-primary btn-block">
+                                            <i class="fas fa-box me-2"></i>Manage Products
+                                        </a>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/sales" class="btn btn-success btn-block">
+                                            <i class="fas fa-shopping-cart me-2"></i>Record Sale
+                                        </a>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/pos" class="btn btn-info btn-block">
+                                            <i class="fas fa-cash-register me-2"></i>Point of Sale
+                                        </a>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/reports" class="btn btn-warning btn-block">
+                                            <i class="fas fa-chart-bar me-2"></i>View Reports
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>

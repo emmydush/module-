@@ -30,7 +30,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const menuItems = document.querySelectorAll('.menu-item');
     menuItems.forEach(item => {
         item.addEventListener('click', function(e) {
-            e.preventDefault();
+            // Only prevent default for placeholder links (those with href="#")
+            const link = this.querySelector('a');
+            if (link && link.getAttribute('href') === '#') {
+                e.preventDefault();
+            }
+            
             menuItems.forEach(i => i.classList.remove('active'));
             this.classList.add('active');
             
@@ -47,11 +52,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.querySelector('.sidebar');
     
     menuToggle.addEventListener('click', function() {
-        sidebar.classList.toggle('collapsed');
+        // Check if we're on mobile
+        if (window.innerWidth <= 768) {
+            // For mobile, toggle the 'active' class
+            sidebar.classList.toggle('active');
+        } else {
+            // For desktop, toggle the 'collapsed' class
+            sidebar.classList.toggle('collapsed');
+        }
         
         // Change icon based on state
         const icon = this.querySelector('i');
-        if (sidebar.classList.contains('collapsed')) {
+        if (sidebar.classList.contains('active') || !sidebar.classList.contains('collapsed')) {
             icon.classList.remove('fa-bars');
             icon.classList.add('fa-times');
         } else {
@@ -73,23 +85,123 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initCharts() {
-    // Bar Chart - Fast vs Slow Moving Products
-    const barCtx = document.getElementById('barChart').getContext('2d');
-    const barChart = new Chart(barCtx, {
+    // Use real data if available, otherwise fallback to mock data
+    const hasRealData = typeof window.dashboardData !== 'undefined';
+    
+    // Sales Performance Chart
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    const salesLabels = hasRealData ? window.dashboardData.salesData.labels : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const salesData = hasRealData ? window.dashboardData.salesData.data : [1200, 1900, 1500, 2500, 2000, 3000, 2800];
+    
+    const salesChart = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: salesLabels,
+            datasets: [{
+                label: 'Sales ($)',
+                data: salesData,
+                borderColor: 'rgba(0, 232, 255, 1)',
+                backgroundColor: 'rgba(0, 232, 255, 0.2)',
+                borderWidth: 3,
+                pointBackgroundColor: 'rgba(0, 232, 255, 1)',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#ccd6f6'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(136, 146, 176, 0.2)'
+                    },
+                    ticks: {
+                        color: '#8892b0',
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(136, 146, 176, 0.2)'
+                    },
+                    ticks: {
+                        color: '#8892b0'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Inventory Distribution Chart
+    const inventoryCtx = document.getElementById('inventoryChart').getContext('2d');
+    const inventoryLabels = hasRealData ? window.dashboardData.inventoryData.labels : ['Electronics', 'Clothing', 'Groceries', 'Furniture', 'Books'];
+    const inventoryData = hasRealData ? window.dashboardData.inventoryData.data : [30, 25, 20, 15, 10];
+    
+    const inventoryChart = new Chart(inventoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: inventoryLabels,
+            datasets: [{
+                data: inventoryData,
+                backgroundColor: [
+                    'rgba(0, 232, 255, 0.7)',
+                    'rgba(0, 123, 255, 0.7)',
+                    'rgba(0, 200, 255, 0.7)',
+                    'rgba(0, 150, 255, 0.7)',
+                    'rgba(0, 180, 255, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(0, 232, 255, 1)',
+                    'rgba(0, 123, 255, 1)',
+                    'rgba(0, 200, 255, 1)',
+                    'rgba(0, 150, 255, 1)',
+                    'rgba(0, 180, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#ccd6f6',
+                        padding: 15
+                    }
+                }
+            }
+        }
+    });
+    
+    // Top Selling Products Chart
+    const topProductsCtx = document.getElementById('topProductsChart').getContext('2d');
+    const topProductsLabels = hasRealData ? window.dashboardData.topProducts.labels : ['Product A', 'Product B', 'Product C', 'Product D', 'Product E'];
+    const topProductsData = hasRealData ? window.dashboardData.topProducts.data : [120, 95, 80, 70, 60];
+    
+    const topProductsChart = new Chart(topProductsCtx, {
         type: 'bar',
         data: {
-            labels: ['Electronics', 'Clothing', 'Groceries', 'Furniture', 'Books', 'Toys'],
+            labels: topProductsLabels,
             datasets: [{
-                label: 'Fast Moving',
-                data: [65, 59, 80, 81, 56, 55],
+                label: 'Units Sold',
+                data: topProductsData,
                 backgroundColor: 'rgba(0, 232, 255, 0.7)',
                 borderColor: 'rgba(0, 232, 255, 1)',
-                borderWidth: 1
-            }, {
-                label: 'Slow Moving',
-                data: [28, 48, 40, 19, 86, 27],
-                backgroundColor: 'rgba(0, 123, 255, 0.7)',
-                borderColor: 'rgba(0, 123, 255, 1)',
                 borderWidth: 1
             }]
         },
@@ -125,31 +237,23 @@ function initCharts() {
         }
     });
     
-    // Donut Chart - Category-wise Stock Distribution
-    const donutCtx = document.getElementById('donutChart').getContext('2d');
-    const donutChart = new Chart(donutCtx, {
-        type: 'doughnut',
+    // Customer Acquisition Chart (mock data for now)
+    const customerCtx = document.getElementById('customerChart').getContext('2d');
+    const customerChart = new Chart(customerCtx, {
+        type: 'line',
         data: {
-            labels: ['Electronics', 'Clothing', 'Groceries', 'Furniture', 'Books', 'Toys'],
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
             datasets: [{
-                data: [30, 25, 20, 10, 10, 5],
-                backgroundColor: [
-                    'rgba(0, 232, 255, 0.7)',
-                    'rgba(0, 123, 255, 0.7)',
-                    'rgba(0, 200, 255, 0.7)',
-                    'rgba(0, 150, 255, 0.7)',
-                    'rgba(0, 180, 255, 0.7)',
-                    'rgba(0, 100, 255, 0.7)'
-                ],
-                borderColor: [
-                    'rgba(0, 232, 255, 1)',
-                    'rgba(0, 123, 255, 1)',
-                    'rgba(0, 200, 255, 1)',
-                    'rgba(0, 150, 255, 1)',
-                    'rgba(0, 180, 255, 1)',
-                    'rgba(0, 100, 255, 1)'
-                ],
-                borderWidth: 1
+                label: 'New Customers',
+                data: [12, 19, 15, 25, 20, 30],
+                borderColor: 'rgba(0, 232, 255, 1)',
+                backgroundColor: 'rgba(0, 232, 255, 0.2)',
+                borderWidth: 3,
+                pointBackgroundColor: 'rgba(0, 232, 255, 1)',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.3,
+                fill: true
             }]
         },
         options: {
@@ -157,10 +261,27 @@ function initCharts() {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'bottom',
                     labels: {
-                        color: '#ccd6f6',
-                        padding: 15
+                        color: '#ccd6f6'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(136, 146, 176, 0.2)'
+                    },
+                    ticks: {
+                        color: '#8892b0'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(136, 146, 176, 0.2)'
+                    },
+                    ticks: {
+                        color: '#8892b0'
                     }
                 }
             }
@@ -171,5 +292,12 @@ function initCharts() {
 // Toggle sidebar on mobile
 function toggleSidebar() {
     const sidebar = document.querySelector('.sidebar');
-    sidebar.classList.toggle('active');
+    // Check if we're on mobile
+    if (window.innerWidth <= 768) {
+        // For mobile, toggle the 'active' class
+        sidebar.classList.toggle('active');
+    } else {
+        // For desktop, toggle the 'collapsed' class
+        sidebar.classList.toggle('collapsed');
+    }
 }

@@ -211,7 +211,7 @@ body {
     cursor: pointer;
     z-index: 1001;
     box-shadow: var(--glow-cyan);
-    transition: var(--transition);
+    transition: all 0.3s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -740,6 +740,11 @@ body {
     padding: 20px 25px;
 }
 
+.product-form-section .card-header h5 {
+    color: var(--white);
+    font-weight: 600;
+}
+
 .form-control,
 .form-select {
     background-color: var(--medium-navy);
@@ -933,14 +938,89 @@ body {
     }
 }
 
+/* Desktop Enhancements */
+@media (min-width: 1200px) {
+    .container-fluid {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-content {
+        padding: 30px;
+    }
+    
+    .card {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .metric-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .metric-info {
+        flex-grow: 1;
+    }
+    
+    .chart-container {
+        height: 100%;
+    }
+    
+    .chart-wrapper {
+        height: calc(100% - 60px);
+    }
+}
+
 @media (max-width: 768px) {
     .sidebar {
         width: 0;
         overflow: hidden;
     }
     
+    .sidebar.active {
+        width: 260px;
+        overflow: visible;
+    }
+    
+    .sidebar.active .menu-text {
+        display: inline-block !important;
+    }
+    
+    .sidebar.active .profile-info {
+        display: block !important;
+    }
+    
+    .sidebar.active .menu-link {
+        justify-content: flex-start !important;
+        padding: 15px 20px !important;
+    }
+    
+    .sidebar.active .menu-icon {
+        margin-right: 15px !important;
+    }
+    
+    .sidebar.active .profile-card {
+        justify-content: flex-start !important;
+        padding: 20px 15px !important;
+    }
+    
+    .sidebar.active .profile-img {
+        margin-right: 15px !important;
+    }
+    
     .main-content {
         margin-left: 0;
+    }
+    
+    /* Ensure menu toggle is visible on mobile */
+    .menu-toggle {
+        left: 15px !important;
+        z-index: 1002 !important;
+    }
+    
+    .sidebar.active ~ .menu-toggle {
+        left: 270px !important;
     }
     
     .top-bar {
@@ -976,5 +1056,100 @@ body {
     
     .form-actions .btn {
         width: 100%;
+        margin-bottom: 10px;
     }
+    
+    /* Product Form Responsive Styles */
+    .product-form-section .row {
+        flex-direction: column;
+    }
+    
+    .product-form-section .col-md-8,
+    .product-form-section .col-md-4 {
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+    
+    .product-image-upload {
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .image-preview-container {
+        max-width: 200px;
+        margin: 0 auto;
+    }
+    
+    .filter-section .col-md-3 {
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 100%;
+        margin-bottom: 15px;
+    }
+    
+    .products-table-section .table-responsive {
+        font-size: 14px;
+    }
+    
+    .action-buttons .btn {
+        padding: 5px 8px;
+        margin: 2px;
+    }
+    
+    .product-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .product-thumb {
+        margin-bottom: 5px;
+    }
+}
+
+/* Extra Small Devices */
+@media (max-width: 576px) {
+    .dashboard-content {
+        padding: 15px 10px;
+    }
+    
+    .card-header {
+        padding: 15px;
+    }
+    
+    .card-body {
+        padding: 15px;
+    }
+    
+    .form-label {
+        font-size: 14px;
+    }
+    
+    .form-control,
+    .form-select {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .btn {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .table th,
+    .table td {
+        padding: 8px;
+    }
+    
+    .pagination .page-link {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .menu-toggle {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
 }

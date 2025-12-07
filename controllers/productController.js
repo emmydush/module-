@@ -1,4 +1,4 @@
-const db = require('../config/db');
+const TenantDb = require('../utils/tenantDb');
 
 // Render products list page
 exports.getProducts = async (req, res) => {
@@ -10,7 +10,7 @@ exports.getProducts = async (req, res) => {
             LEFT JOIN units u ON p.unit_id = u.id
             ORDER BY p.created_at DESC
         `;
-        const result = await db.query(query);
+        const result = await TenantDb.queryWithTenant(req.businessId, query);
         const products = result.rows;
         
         res.render('products/list', { 
@@ -26,9 +26,9 @@ exports.getProducts = async (req, res) => {
 // Render add product page
 exports.getAddProduct = async (req, res) => {
     try {
-        // Get categories and units for dropdowns
-        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
-        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        // Get categories and units for dropdowns (tenant-specific)
+        const categoriesResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM units ORDER BY name');
         
         const categories = categoriesResult.rows;
         const units = unitsResult.rows;
@@ -57,15 +57,15 @@ exports.postAddProduct = async (req, res) => {
             RETURNING id
         `;
         const values = [name, categoryId, unitId, price, stock, barcode];
-        await db.query(query, values);
+        await TenantDb.insertWithTenant(req.businessId, query, values);
         
         res.redirect('/products');
     } catch (err) {
         console.error(err);
         
         // Get categories and units for dropdowns
-        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
-        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        const categoriesResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM units ORDER BY name');
         
         const categories = categoriesResult.rows;
         const units = unitsResult.rows;
@@ -85,16 +85,16 @@ exports.getEditProduct = async (req, res) => {
     const productId = req.params.id;
     
     try {
-        // Get product details
-        const productResult = await db.query('SELECT * FROM products WHERE id = $1', [productId]);
+        // Get product details (tenant-specific)
+        const productResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT * FROM products WHERE id = $1', [productId]);
         if (productResult.rows.length === 0) {
             return res.redirect('/products');
         }
         const product = productResult.rows[0];
         
-        // Get categories and units for dropdowns
-        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
-        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        // Get categories and units for dropdowns (tenant-specific)
+        const categoriesResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM units ORDER BY name');
         
         const categories = categoriesResult.rows;
         const units = unitsResult.rows;
@@ -124,19 +124,19 @@ exports.postEditProduct = async (req, res) => {
             WHERE id = $7
         `;
         const values = [name, categoryId, unitId, price, stock, barcode, productId];
-        await db.query(query, values);
+        await TenantDb.updateWithTenant(req.businessId, query, values);
         
         res.redirect('/products');
     } catch (err) {
         console.error(err);
         
         // Get product details
-        const productResult = await db.query('SELECT * FROM products WHERE id = $1', [productId]);
+        const productResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT * FROM products WHERE id = $1', [productId]);
         const product = productResult.rows[0];
         
         // Get categories and units for dropdowns
-        const categoriesResult = await db.query('SELECT id, name FROM categories ORDER BY name');
-        const unitsResult = await db.query('SELECT id, name FROM units ORDER BY name');
+        const categoriesResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM categories ORDER BY name');
+        const unitsResult = await TenantDb.queryWithTenant(req.businessId, 'SELECT id, name FROM units ORDER BY name');
         
         const categories = categoriesResult.rows;
         const units = unitsResult.rows;
@@ -156,7 +156,7 @@ exports.deleteProduct = async (req, res) => {
     const productId = req.params.id;
     
     try {
-        await db.query('DELETE FROM products WHERE id = $1', [productId]);
+        await TenantDb.deleteWithTenant(req.businessId, 'DELETE FROM products WHERE id = $1', [productId]);
         res.redirect('/products');
     } catch (err) {
         console.error(err);

@@ -20,25 +20,28 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Routes
-app.get('/', (req, res) => {
-    res.redirect('/auth/login');
-});
-
 // Auth routes
 app.use('/auth', require('./routes/auth'));
 
-// Dashboard routes
-app.get('/dashboard', (req, res) => {
-    res.render('dashboard/index', { pageTitle: 'Dashboard' });
+// Super admin routes
+app.use('/superadmin', require('./routes/superadmin'));
+
+// Authentication middleware
+const { authenticate } = require('./middleware/auth');
+
+// Root route - redirect to dashboard if authenticated, otherwise to login
+app.get('/', authenticate, (req, res) => {
+    res.redirect('/dashboard');
 });
 
-app.get('/dashboard/analytics', (req, res) => {
-    res.render('dashboard/analytics');
-});
+// Dashboard routes (protected)
+const dashboardController = require('./controllers/dashboardController');
+
+app.get('/dashboard', authenticate, dashboardController.getDashboard);
+
+app.get('/dashboard/analytics', authenticate, dashboardController.getAnalytics);
 
 // Products routes (protected)
-const { authenticate } = require('./middleware/auth');
 app.get('/products', authenticate, (req, res) => {
     res.render('products/list');
 });
@@ -102,9 +105,8 @@ app.get('/pos', authenticate, (req, res) => {
 });
 
 // Profile routes (protected)
-app.get('/profile', authenticate, (req, res) => {
-    res.render('profile/index');
-});
+const profileController = require('./controllers/profileController');
+app.get('/profile', authenticate, profileController.getProfile);
 
 // Start server
 app.listen(PORT, () => {

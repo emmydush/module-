@@ -18,8 +18,8 @@
                 <img src="/images/user-profile.png" alt="User Photo">
             </div>
             <div class="profile-info">
-                <h5 class="mb-0">John Doe</h5>
-                <p class="mb-0">Administrator</p>
+                <h5 class="mb-0"><%= typeof user !== 'undefined' && user.owner_name ? user.owner_name : 'John Doe' %></h5>
+                <p class="mb-0"><%= typeof user !== 'undefined' && user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Administrator' %></p>
             </div>
         </div>
 
@@ -203,17 +203,17 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="firstName" class="form-label">First Name</label>
-                                        <input type="text" class="form-control" id="firstName" value="John">
+                                        <input type="text" class="form-control" id="firstName" value="<%= typeof user !== 'undefined' && user.owner_name ? user.owner_name.split(' ')[0] : 'John' %>">
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label for="lastName" class="form-label">Last Name</label>
-                                        <input type="text" class="form-control" id="lastName" value="Doe">
+                                        <input type="text" class="form-control" id="lastName" value="<%= typeof user !== 'undefined' && user.owner_name ? user.owner_name.split(' ')[1] || '' : 'Doe' %>">
                                     </div>
                                 </div>
                                 
                                 <div class="mb-3">
                                     <label for="email" class="form-label">Email Address</label>
-                                    <input type="email" class="form-control" id="email" value="john.doe@example.com">
+                                    <input type="email" class="form-control" id="email" value="<%= typeof user !== 'undefined' && user.email ? user.email : 'john.doe@example.com' %>">
                                 </div>
                                 
                                 <div class="row">
@@ -223,7 +223,7 @@
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label for="role" class="form-label">Role</label>
-                                        <input type="text" class="form-control" id="role" value="Administrator" readonly>
+                                        <input type="text" class="form-control" id="role" value="<%= typeof user !== 'undefined' && user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Administrator' %>" readonly>
                                     </div>
                                 </div>
                                 

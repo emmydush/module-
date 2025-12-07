@@ -15,11 +15,11 @@
         <!-- Profile Card -->
         <div class="profile-card">
             <div class="profile-img">
-                <img src="/images/user-profile.png" alt="User Photo">
+                <img src="https://ui-avatars.com/api/?name=<%= typeof user !== 'undefined' && user.owner_name ? encodeURIComponent(user.owner_name) : 'User' %>&background=007BFF&color=fff&rounded=true" alt="User Photo">
             </div>
             <div class="profile-info">
-                <h5 class="mb-0">John Doe</h5>
-                <p class="mb-0">Administrator</p>
+                <h5 class="mb-0"><%= typeof user !== 'undefined' && user.owner_name ? user.owner_name : 'John Doe' %></h5>
+                <p class="mb-0"><%= typeof user !== 'undefined' && user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Administrator' %></p>
             </div>
         </div>
 
@@ -27,103 +27,103 @@
         <nav class="menu-nav">
             <ul class="menu-list">
                 <li class="menu-item active">
-                    <a href="#" class="menu-link">
+                    <a href="/dashboard/analytics" class="menu-link">
                         <i class="fas fa-home menu-icon"></i>
                         <span class="menu-text">Home</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/products" class="menu-link">
                         <i class="fas fa-box menu-icon"></i>
                         <span class="menu-text">Products</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/categories" class="menu-link">
                         <i class="fas fa-tags menu-icon"></i>
                         <span class="menu-text">Categories</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/units" class="menu-link">
                         <i class="fas fa-balance-scale menu-icon"></i>
                         <span class="menu-text">Units</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/sales" class="menu-link">
                         <i class="fas fa-shopping-cart menu-icon"></i>
                         <span class="menu-text">Sales</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/pos" class="menu-link">
                         <i class="fas fa-cash-register menu-icon"></i>
                         <span class="menu-text">Point of Sale</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/credit-sales" class="menu-link">
                         <i class="fas fa-credit-card menu-icon"></i>
                         <span class="menu-text">Credit Sales</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/overdue-credits" class="menu-link">
                         <i class="fas fa-exclamation-circle menu-icon"></i>
                         <span class="menu-text">Overdue Credits</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/purchases" class="menu-link">
                         <i class="fas fa-file-invoice-dollar menu-icon"></i>
                         <span class="menu-text">Purchases</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/expenses" class="menu-link">
                         <i class="fas fa-money-bill-wave menu-icon"></i>
                         <span class="menu-text">Expenses</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/customers" class="menu-link">
                         <i class="fas fa-users menu-icon"></i>
                         <span class="menu-text">Customers</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/suppliers" class="menu-link">
                         <i class="fas fa-truck menu-icon"></i>
                         <span class="menu-text">Suppliers</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/reports" class="menu-link">
                         <i class="fas fa-chart-bar menu-icon"></i>
                         <span class="menu-text">Reports</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/settings" class="menu-link">
                         <i class="fas fa-cog menu-icon"></i>
                         <span class="menu-text">Settings</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/branch-requests" class="menu-link">
                         <i class="fas fa-code-branch menu-icon"></i>
                         <span class="menu-text">Branch Requests</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="#" class="menu-link">
+                    <a href="/branch-management" class="menu-link">
                         <i class="fas fa-building menu-icon"></i>
                         <span class="menu-text">Branch Management</span>
                     </a>
                 </li>
                 <li class="menu-item logout-item">
-                    <a href="#" class="menu-link">
+                    <a href="/auth/logout" class="menu-link">
                         <i class="fas fa-sign-out-alt menu-icon"></i>
                         <span class="menu-text">Logout</span>
                     </a>
@@ -153,7 +153,7 @@
                     <a href="#" class="icon-link">
                         <i class="fas fa-bell"></i>
                     </a>
-                    <a href="#" class="icon-link">
+                    <a href="/profile" class="icon-link">
                         <i class="fas fa-user"></i>
                     </a>
                 </div>
@@ -189,7 +189,7 @@
                                     </div>
                                 </div>
                                 <div class="metric-info">
-                                    <h3 class="metric-value">1,248</h3>
+                                    <h3 class="metric-value"><%= typeof metrics !== 'undefined' ? metrics.totalProducts.toLocaleString() : '0' %></h3>
                                     <p class="metric-label">Total Products</p>
                                 </div>
                                 <div class="metric-footer">
@@ -208,7 +208,7 @@
                                     </div>
                                 </div>
                                 <div class="metric-info">
-                                    <h3 class="metric-value">$42,678</h3>
+                                    <h3 class="metric-value">$<%= typeof metrics !== 'undefined' ? metrics.totalSales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0.00' %></h3>
                                     <p class="metric-label">Total Sales</p>
                                 </div>
                                 <div class="metric-footer">
@@ -227,7 +227,7 @@
                                     </div>
                                 </div>
                                 <div class="metric-info">
-                                    <h3 class="metric-value">$3,245</h3>
+                                    <h3 class="metric-value">$<%= typeof metrics !== 'undefined' ? metrics.todaySales.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0.00' %></h3>
                                     <p class="metric-label">Today's Sales</p>
                                 </div>
                                 <div class="metric-footer">
@@ -246,7 +246,7 @@
                                     </div>
                                 </div>
                                 <div class="metric-info">
-                                    <h3 class="metric-value">24</h3>
+                                    <h3 class="metric-value"><%= typeof metrics !== 'undefined' ? metrics.lowStockItems : '0' %></h3>
                                     <p class="metric-label">Low Stock Items</p>
                                 </div>
                                 <div class="metric-footer">
@@ -366,6 +366,26 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Store data in a hidden div for JavaScript to access -->
+    <div id="dashboard-data" style="display:none;" 
+         data-metrics='<%- typeof metrics !== "undefined" ? JSON.stringify(metrics) : "{\"totalProducts\":0,\"totalSales\":0,\"todaySales\":0,\"lowStockItems\":0}" %>'
+         data-sales='<%- typeof salesData !== "undefined" ? JSON.stringify(salesData) : "{\"labels\":[],\"data\":[]}" %>'
+         data-inventory='<%- typeof inventoryData !== "undefined" ? JSON.stringify(inventoryData) : "{\"labels\":[],\"data\":[]}" %>'
+         data-products='<%- typeof topProducts !== "undefined" ? JSON.stringify(topProducts) : "{\"labels\":[],\"data\":[]}" %>'>
+    </div>
+    
+    <script>
+        // Parse dashboard data from data attributes
+        const dataElement = document.getElementById('dashboard-data');
+        window.dashboardData = {
+            metrics: JSON.parse(dataElement.dataset.metrics),
+            salesData: JSON.parse(dataElement.dataset.sales),
+            inventoryData: JSON.parse(dataElement.dataset.inventory),
+            topProducts: JSON.parse(dataElement.dataset.products)
+        };
+    </script>
+    
     <script src="/js/dashboard-script.js"></script>
 </body>
 </html>

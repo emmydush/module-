@@ -1,4 +1,4 @@
--- Database initialization script for Smart Inventory Management System
+-- Database initialization script for Smart Inventory Management System with Multi-Tenancy Support
 
 -- Create users table
 CREATE TABLE IF NOT EXISTS users (
@@ -12,9 +12,19 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create products table
+-- Create businesses table for multi-tenancy
+CREATE TABLE IF NOT EXISTS businesses (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    owner_id INTEGER REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create products table with tenant isolation
 CREATE TABLE IF NOT EXISTS products (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     category_id INTEGER,
     unit_id INTEGER,
@@ -26,25 +36,28 @@ CREATE TABLE IF NOT EXISTS products (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create categories table
+-- Create categories table with tenant isolation
 CREATE TABLE IF NOT EXISTS categories (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create units table
+-- Create units table with tenant isolation
 CREATE TABLE IF NOT EXISTS units (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(50) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create suppliers table
+-- Create suppliers table with tenant isolation
 CREATE TABLE IF NOT EXISTS suppliers (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     contact_person VARCHAR(255),
     email VARCHAR(255),
@@ -54,9 +67,10 @@ CREATE TABLE IF NOT EXISTS suppliers (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create customers table
+-- Create customers table with tenant isolation
 CREATE TABLE IF NOT EXISTS customers (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255),
     phone VARCHAR(50),
@@ -64,9 +78,10 @@ CREATE TABLE IF NOT EXISTS customers (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create sales table
+-- Create sales table with tenant isolation
 CREATE TABLE IF NOT EXISTS sales (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     customer_id INTEGER,
     total_amount DECIMAL(10, 2) NOT NULL,
     discount DECIMAL(10, 2) DEFAULT 0,
@@ -76,9 +91,10 @@ CREATE TABLE IF NOT EXISTS sales (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create sale_items table
+-- Create sale_items table with tenant isolation
 CREATE TABLE IF NOT EXISTS sale_items (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     sale_id INTEGER NOT NULL,
     product_id INTEGER NOT NULL,
     quantity INTEGER NOT NULL,
@@ -86,17 +102,19 @@ CREATE TABLE IF NOT EXISTS sale_items (
     total_price DECIMAL(10, 2) NOT NULL
 );
 
--- Create purchases table
+-- Create purchases table with tenant isolation
 CREATE TABLE IF NOT EXISTS purchases (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     supplier_id INTEGER NOT NULL,
     total_amount DECIMAL(10, 2) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create purchase_items table
+-- Create purchase_items table with tenant isolation
 CREATE TABLE IF NOT EXISTS purchase_items (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     purchase_id INTEGER NOT NULL,
     product_id INTEGER NOT NULL,
     quantity INTEGER NOT NULL,
@@ -104,9 +122,10 @@ CREATE TABLE IF NOT EXISTS purchase_items (
     total_price DECIMAL(10, 2) NOT NULL
 );
 
--- Create expenses table
+-- Create expenses table with tenant isolation
 CREATE TABLE IF NOT EXISTS expenses (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     category_id INTEGER,
     amount DECIMAL(10, 2) NOT NULL,
     date DATE NOT NULL,
@@ -114,17 +133,19 @@ CREATE TABLE IF NOT EXISTS expenses (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create expense_categories table
+-- Create expense_categories table with tenant isolation
 CREATE TABLE IF NOT EXISTS expense_categories (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create audit_logs table
+-- Create audit_logs table with tenant isolation
 CREATE TABLE IF NOT EXISTS audit_logs (
     id SERIAL PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     user_id INTEGER,
     action VARCHAR(255) NOT NULL,
     table_name VARCHAR(100),
@@ -134,34 +155,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Insert default categories
-INSERT INTO categories (name) VALUES 
-    ('Electronics'),
-    ('Clothing'),
-    ('Food & Beverages'),
-    ('Home & Garden'),
-    ('Sports & Outdoors')
-ON CONFLICT DO NOTHING;
-
--- Insert default units
-INSERT INTO units (name) VALUES 
-    ('pcs'),
-    ('kg'),
-    ('g'),
-    ('lb'),
-    ('oz'),
-    ('ml'),
-    ('l'),
-    ('box'),
-    ('pack')
-ON CONFLICT DO NOTHING;
-
--- Insert default expense categories
-INSERT INTO expense_categories (name) VALUES 
-    ('Rent'),
-    ('Utilities'),
-    ('Salaries'),
-    ('Marketing'),
-    ('Maintenance'),
-    ('Office Supplies')
-ON CONFLICT DO NOTHING;
+-- Insert default categories for each business (will be handled in application logic)
+-- Insert default units for each business (will be handled in application logic)
+-- Insert default expense categories for each business (will be handled in application logic)
