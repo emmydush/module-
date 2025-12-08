@@ -42,21 +42,37 @@ jobs:
         npm install
         npm list || true
       
-    - name: Copy environment variables
+    - name: Set up environment variables
       run: |
-        cp .env.example .env
-        sed -i 's/DB_HOST=.*/DB_HOST=localhost/' .env
-        sed -i 's/DB_PORT=.*/DB_PORT=5432/' .env
-        sed -i 's/DB_NAME=.*/DB_NAME=smart_inventory_test/' .env
-        sed -i 's/DB_USER=.*/DB_USER=postgres/' .env
-        sed -i 's/DB_PASSWORD=.*/DB_PASSWORD=postgres/' .env
+        echo "PORT=3000" >> $GITHUB_ENV
+        echo "JWT_SECRET=test_secret_key" >> $GITHUB_ENV
+        echo "DB_HOST=localhost" >> $GITHUB_ENV
+        echo "DB_PORT=5432" >> $GITHUB_ENV
+        echo "DB_NAME=smart_inventory_test" >> $GITHUB_ENV
+        echo "DB_USER=postgres" >> $GITHUB_ENV
+        echo "DB_PASSWORD=postgres" >> $GITHUB_ENV
         
     - name: Run database migrations
       run: npm run migrate
+      env:
+        PORT: 3000
+        JWT_SECRET: test_secret_key
+        DB_HOST: localhost
+        DB_PORT: 5432
+        DB_NAME: smart_inventory_test
+        DB_USER: postgres
+        DB_PASSWORD: postgres
       
     - name: Run tests
       run: npm test
       env:
+        PORT: 3000
+        JWT_SECRET: test_secret_key
+        DB_HOST: localhost
+        DB_PORT: 5432
+        DB_NAME: smart_inventory_test
+        DB_USER: postgres
+        DB_PASSWORD: postgres
         CI: true
 
   deploy:
