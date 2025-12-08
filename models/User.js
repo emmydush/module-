@@ -85,8 +85,19 @@ class User {
                 businessId: businessId
             };
         } catch (error) {
+            console.error('User creation error:', error);
+            console.error('Error code:', error.code);
+            console.error('Error detail:', error.detail);
+            console.error('Error position:', error.position);
+            
             // Rollback transaction
-            await db.query('ROLLBACK');
+            try {
+                await db.query('ROLLBACK');
+                console.log('Transaction rolled back successfully');
+            } catch (rollbackError) {
+                console.error('Error rolling back transaction:', rollbackError);
+            }
+            
             throw error;
         }
     }

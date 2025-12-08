@@ -4,6 +4,17 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 require('dotenv').config();
 
+// Log environment variables for debugging (without sensitive data)
+console.log('Environment check:', {
+    NODE_ENV: process.env.NODE_ENV,
+    PORT: process.env.PORT,
+    DB_HOST: process.env.DB_HOST,
+    DB_PORT: process.env.DB_PORT,
+    DB_NAME: process.env.DB_NAME,
+    DB_USER: process.env.DB_USER,
+    JWT_SECRET: process.env.JWT_SECRET ? 'SET' : 'MISSING'
+});
+
 // Render login page
 exports.getLogin = (req, res) => {
     res.render('auth/login', { 
@@ -157,10 +168,18 @@ exports.postSignup = [
             
             res.redirect('/dashboard');
         } catch (err) {
-            console.error(err);
+            console.error('Registration error:', err);
+            console.error('Error stack:', err.stack);
+            
+            // More detailed error message for debugging
+            let errorMessage = 'An error occurred. Please try again.';
+            if (process.env.NODE_ENV === 'development') {
+                errorMessage += ` Details: ${err.message}`;
+            }
+            
             res.status(500).render('auth/signup', {
                 pageTitle: 'Sign Up',
-                errorMessage: 'An error occurred. Please try again.',
+                errorMessage: errorMessage,
                 oldInput: { 
                     businessName: req.body.businessName,
                     ownerName: req.body.ownerName,
