@@ -94,9 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             } else {
                 // For desktop, toggle the 'collapsed' class
-                setTimeout(() => {
-                    sidebar.classList.toggle('collapsed');
-                }, 200);
+                sidebar.classList.toggle('collapsed');
                 
                 // Change icon based on state
                 const icon = this.querySelector('i');
@@ -112,6 +110,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+    
+    // Ensure the sidebar toggle is always visible and functional
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.getElementById('menuToggle');
+        if (menuToggle) {
+            menuToggle.style.display = 'flex';
+            menuToggle.style.visibility = 'visible';
+        }
+    });
     
     // Close sidebar when clicking outside on mobile
     document.addEventListener('click', function(event) {
