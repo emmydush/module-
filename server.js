@@ -255,7 +255,39 @@ app.get('/health', async (req, res) => {
     }
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+// Initialize database on startup
+async function initializeApp() {
+    try {
+        console.log('🚀 Initializing application...');
+        
+        // Test database connection
+        const db = require('./config/db');
+        await db.query('SELECT NOW()');
+        console.log('✅ Database connection established');
+        
+        // Start server
+        app.listen(PORT, () => {
+            console.log(`🎉 Server running on port ${PORT}`);
+            console.log(`🔗 Access application at http://localhost:${PORT}`);
+        });
+    } catch (err) {
+        console.error('❌ Failed to initialize application:', err.message);
+        console.error('Error code:', err.code);
+        
+        // Provide specific troubleshooting advice
+        if (err.code === 'ECONNREFUSED') {
+            console.error('🔧 Connection refused. Check if the database server is running.');
+        } else if (err.code === 'ENOTFOUND') {
+            console.error('🔧 Host not found. Check DB_HOST configuration.');
+        } else if (err.code === '28P01') {
+            console.error('🔧 Authentication failed. Check DB_USER and DB_PASSWORD.');
+        } else if (err.code === '3D000') {
+            console.error('🔧 Database does not exist. Check DB_NAME configuration.');
+        }
+        
+        process.exit(1);
+    }
+}
+
+// Initialize the application
+initializeApp();

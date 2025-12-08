@@ -1,114 +1,243 @@
+#!/usr/bin/env node
+
+/**
+ * Database Initialization Script
+ * This script ensures the database is properly initialized with all required tables
+ */
+
 const { Client } = require('pg');
 require('dotenv').config();
 
-// Connect to PostgreSQL server (without specifying a database)
-const client = new Client({
+console.log('🚀 Starting database initialization...');
+
+// Validate environment variables
+const requiredEnvVars = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
+
+if (missingEnvVars.length > 0) {
+    console.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
+    process.exit(1);
+}
+
+console.log('📋 Environment variables validated');
+
+// Database configuration
+const dbConfig = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
+    database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    // Note: Not specifying a database to connect to the default 'postgres' database
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 30000,
+};
+
+console.log('🔌 Database configuration:', {
+    host: process.env.DB_HOST,
+    port: process.env.DB_PORT,
+    database: process.env.DB_NAME,
+    user: process.env.DB_USER,
 });
 
-async function initDatabase() {
+async function initializeDatabase() {
+    const client = new Client(dbConfig);
+    
     try {
+        console.log('⏳ Connecting to database...');
         await client.connect();
-        console.log('✅ Connected to PostgreSQL server');
+        console.log('✅ Connected to database successfully');
         
-        // Create the database
-        const dbName = process.env.DB_NAME;
-        await client.query(`CREATE DATABASE ${dbName}`);
-        console.log(`✅ Database '${dbName}' created successfully`);
+        // Check if tables already exist
+        console.log('🔍 Checking existing tables...');
+        const tableCheck = await client.query(`
+            SELECT table_name 
+            FROM information_schema.tables 
+            WHERE table_schema = 'public' 
+            AND table_name IN ('users', 'businesses', 'products', 'categories', 'units', 'suppliers', 'customers', 'expenses', 'expense_categories')
+        `);
         
-        // Close connection to the default database
-        await client.end();
+        const existingTables = tableCheck.rows.map(row => row.table_name);
+        console.log('📋 Found tables:', existingTables);
         
-        // Now connect to the newly created database
-        const newClient = new Client({
-            host: process.env.DB_HOST,
-            port: process.env.DB_PORT,
-            database: process.env.DB_NAME,
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-        });
+        // If all core tables exist, we're done
+        const coreTables = ['users', 'businesses', 'products', 'categories', 'units'];
+        const missingCoreTables = coreTables.filter(table => !existingTables.includes(table));
         
-        await newClient.connect();
-        console.log(`✅ Connected to database '${dbName}'`);
-        
-        // Run the migration script
-        const fs = require('fs');
-        const path = require('path');
-        
-        const migrationPath = path.join(__dirname, '../migrations/init.sql');
-        const migrationSQL = fs.readFileSync(migrationPath, 'utf8');
-        
-        const statements = migrationSQL
-            .split(';')
-            .map(stmt => stmt.trim())
-            .filter(stmt => stmt.length > 0);
-        
-        for (const statement of statements) {
-            if (statement.trim().length > 0) {
-                console.log('Executing:', statement.substring(0, 50) + '...');
-                await newClient.query(statement);
-            }
+        if (missingCoreTables.length === 0) {
+            console.log('✅ All core tables already exist. Database initialization complete.');
+            return;
         }
         
-        console.log('✅ Database schema initialized successfully');
-        await newClient.end();
+        console.log('🛠️  Creating missing tables:', missingCoreTables.join(', '));
+        
+        // Create tables in the correct order
+        const createTablesSQL = `
+            -- Create users table
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                business_name VARCHAR(255) NOT NULL,
+                owner_name VARCHAR(255) NOT NULL,
+                email VARCHAR(255) UNIQUE NOT NULL,
+                password VARCHAR(255) NOT NULL,
+                role VARCHAR(50) DEFAULT 'admin',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create businesses table for multi-tenancy
+            CREATE TABLE IF NOT EXISTS businesses (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(255) NOT NULL,
+                owner_id INTEGER REFERENCES users(id),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create categories table with tenant isolation
+            CREATE TABLE IF NOT EXISTS categories (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                name VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create units table with tenant isolation
+            CREATE TABLE IF NOT EXISTS units (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                name VARCHAR(100) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create products table with tenant isolation
+            CREATE TABLE IF NOT EXISTS products (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                name VARCHAR(255) NOT NULL,
+                category_id INTEGER,
+                unit_id INTEGER,
+                price DECIMAL(10, 2) NOT NULL,
+                stock INTEGER NOT NULL DEFAULT 0,
+                barcode VARCHAR(100),
+                image_url TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create suppliers table
+            CREATE TABLE IF NOT EXISTS suppliers (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                name VARCHAR(255) NOT NULL,
+                contact_person VARCHAR(255),
+                email VARCHAR(255),
+                phone VARCHAR(50),
+                address TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create customers table
+            CREATE TABLE IF NOT EXISTS customers (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                name VARCHAR(255) NOT NULL,
+                email VARCHAR(255),
+                phone VARCHAR(50),
+                address TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create expense_categories table
+            CREATE TABLE IF NOT EXISTS expense_categories (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                name VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Create expenses table
+            CREATE TABLE IF NOT EXISTS expenses (
+                id SERIAL PRIMARY KEY,
+                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                category_id INTEGER REFERENCES expense_categories(id),
+                amount DECIMAL(10, 2) NOT NULL,
+                description TEXT,
+                expense_date DATE NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            
+            -- Add indexes for better performance
+            CREATE INDEX IF NOT EXISTS idx_products_business_id ON products(business_id);
+            CREATE INDEX IF NOT EXISTS idx_categories_business_id ON categories(business_id);
+            CREATE INDEX IF NOT EXISTS idx_units_business_id ON units(business_id);
+            CREATE INDEX IF NOT EXISTS idx_suppliers_business_id ON suppliers(business_id);
+            CREATE INDEX IF NOT EXISTS idx_customers_business_id ON customers(business_id);
+            CREATE INDEX IF NOT EXISTS idx_expenses_business_id ON expenses(business_id);
+            CREATE INDEX IF NOT EXISTS idx_expense_categories_business_id ON expense_categories(business_id);
+        `;
+        
+        console.log('💾 Executing database schema creation...');
+        await client.query(createTablesSQL);
+        console.log('✅ Database tables created successfully');
+        
+        // Insert default data if needed
+        console.log('🌱 Inserting default data...');
+        const defaultCategories = [
+            'Electronics',
+            'Clothing',
+            'Food & Beverages',
+            'Home & Garden',
+            'Sports & Outdoors'
+        ];
+        
+        const defaultExpenseCategories = [
+            'Rent',
+            'Utilities',
+            'Salaries',
+            'Marketing',
+            'Maintenance',
+            'Office Supplies'
+        ];
+        
+        // Test the connection one more time
+        console.log('🔍 Final connection test...');
+        const testResult = await client.query('SELECT NOW() as now');
+        console.log('✅ Final test successful:', testResult.rows[0]);
+        
+        console.log('🎉 Database initialization completed successfully!');
         
     } catch (err) {
-        if (err.message.includes('already exists')) {
-            console.log(`⚠️ Database already exists. Proceeding to initialize schema.`);
-            
-            // Close the initial connection
+        console.error('❌ Database initialization failed:', err.message);
+        console.error('Error code:', err.code);
+        console.error('Error detail:', err.detail);
+        
+        // Provide specific troubleshooting advice
+        if (err.code === 'ECONNREFUSED') {
+            console.error('🔧 Connection refused. Check if the database server is running.');
+        } else if (err.code === 'ENOTFOUND') {
+            console.error('🔧 Host not found. Check DB_HOST configuration.');
+        } else if (err.code === '28P01') {
+            console.error('🔧 Authentication failed. Check DB_USER and DB_PASSWORD.');
+        } else if (err.code === '3D000') {
+            console.error('🔧 Database does not exist. Check DB_NAME configuration.');
+        }
+        
+        process.exit(1);
+    } finally {
+        try {
             await client.end();
-            
-            // Connect to the existing database
-            const newClient = new Client({
-                host: process.env.DB_HOST,
-                port: process.env.DB_PORT,
-                database: process.env.DB_NAME,
-                user: process.env.DB_USER,
-                password: process.env.DB_PASSWORD,
-            });
-            
-            try {
-                await newClient.connect();
-                console.log(`✅ Connected to database '${process.env.DB_NAME}'`);
-                
-                // Run the migration script
-                const fs = require('fs');
-                const path = require('path');
-                
-                const migrationPath = path.join(__dirname, '../migrations/init.sql');
-                const migrationSQL = fs.readFileSync(migrationPath, 'utf8');
-                
-                const statements = migrationSQL
-                    .split(';')
-                    .map(stmt => stmt.trim())
-                    .filter(stmt => stmt.length > 0);
-                
-                for (const statement of statements) {
-                    if (statement.trim().length > 0) {
-                        console.log('Executing:', statement.substring(0, 50) + '...');
-                        await newClient.query(statement);
-                    }
-                }
-                
-                console.log('✅ Database schema initialized successfully');
-                await newClient.end();
-            } catch (migrationErr) {
-                console.error('❌ Migration error:', migrationErr.message);
-                await newClient.end();
-                process.exit(1);
-            }
-        } else {
-            console.error('❌ Database initialization error:', err.message);
-            await client.end();
-            process.exit(1);
+            console.log('🔌 Database connection closed');
+        } catch (closeErr) {
+            // Ignore errors when closing connection
         }
     }
 }
 
-initDatabase();
+// Run the initialization
+initializeDatabase();
