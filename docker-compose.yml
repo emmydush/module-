@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:12
+    container_name: smart_inventory_db
+    restart: always
+    environment:
+      POSTGRES_DB: smart_inventory
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+
+  # Node.js Application
+  app:
+    build: .
+    container_name: smart_inventory_app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: your_jwt_secret_key
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: smart_inventory
+      DB_USER: postgres
+      DB_PASSWORD: postgres_password
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - app-network
+
+  # Adminer for database management (optional)
+  adminer:
+    image: adminer
+    container_name: smart_inventory_adminer
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+
+volumes:
+  db_data:
+
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for development
+  db:
+    image: postgres:12
+    container_name: smart_inventory_dev_db
+    restart: always
+    environment:
+      POSTGRES_DB: smart_inventory_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data_dev:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # Node.js Application in development mode
+  app:
+    build: .
+    container_name: smart_inventory_dev_app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      JWT_SECRET: your_jwt_secret_key
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: smart_inventory_dev
+      DB_USER: postgres
+      DB_PASSWORD: postgres_password
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
+    networks:
+      - app-network
+
+volumes:
+  db_data_dev:
+
+networks:
+  app-network:
+    driver: bridge
