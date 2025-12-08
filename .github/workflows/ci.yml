@@ -83,6 +83,11 @@ jobs:
     steps:
     - uses: actions/checkout@v3
     
-    - name: Deploy to production
-      run: echo "Deploying to production server..."
-      # Add your deployment steps here
+    - name: Deploy to Render
+      run: |
+        echo "Triggering Render deployment..."
+        # If you have a Render deploy hook, you can trigger it here
+        # curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
+        
+        # Or you can just notify that deployment is handled by Render
+        echo "Deployment to Render will be handled automatically when changes are merged to main branch"
