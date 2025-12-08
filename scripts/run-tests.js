@@ -14,9 +14,15 @@ const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
 
 if (missingEnvVars.length > 0) {
   console.error(`❌ Missing environment variables: ${missingEnvVars.join(', ')}`);
+  console.log('\n💡 Make sure to set the following environment variables:');
+  console.log('   PORT, JWT_SECRET, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD');
+  console.log('   You can set them in your .env file or as system environment variables.');
   process.exit(1);
 } else {
   console.log('✅ All required environment variables are set');
+  console.log(`   PORT: ${process.env.PORT}`);
+  console.log(`   DB_HOST: ${process.env.DB_HOST}`);
+  console.log(`   DB_NAME: ${process.env.DB_NAME}`);
 }
 
 // Test 2: Check if required dependencies are available
