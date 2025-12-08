@@ -56,14 +56,14 @@ async function initializeDatabase() {
             SELECT table_name 
             FROM information_schema.tables 
             WHERE table_schema = 'public' 
-            AND table_name IN ('users', 'businesses', 'products', 'categories', 'units', 'suppliers', 'customers', 'expenses', 'expense_categories')
+            AND table_name IN ('users', 'businesses', 'products', 'categories', 'units', 'suppliers', 'customers', 'expenses', 'expense_categories', 'sales', 'sale_items')
         `);
         
         const existingTables = tableCheck.rows.map(row => row.table_name);
         console.log('📋 Found tables:', existingTables);
         
         // If all core tables exist, we're done
-        const coreTables = ['users', 'businesses', 'products', 'categories', 'units'];
+        const coreTables = ['users', 'businesses', 'products', 'categories', 'units', 'sales', 'sale_items'];
         const missingCoreTables = coreTables.filter(table => !existingTables.includes(table));
         
         if (missingCoreTables.length === 0) {
@@ -117,8 +117,8 @@ async function initializeDatabase() {
                     id SERIAL PRIMARY KEY,
                     business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
                     name VARCHAR(255) NOT NULL,
-                    category_id INTEGER,
-                    unit_id INTEGER,
+                    category_id INTEGER REFERENCES categories(id),
+                    unit_id INTEGER REFERENCES units(id),
                     price DECIMAL(10, 2) NOT NULL,
                     stock INTEGER NOT NULL DEFAULT 0,
                     barcode VARCHAR(100),
@@ -173,6 +173,31 @@ async function initializeDatabase() {
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
                 
+                -- Create sales table
+                CREATE TABLE IF NOT EXISTS sales (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    customer_id INTEGER REFERENCES customers(id),
+                    total_amount DECIMAL(10, 2) NOT NULL,
+                    tax_amount DECIMAL(10, 2) DEFAULT 0,
+                    discount_amount DECIMAL(10, 2) DEFAULT 0,
+                    payment_method VARCHAR(50),
+                    sale_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create sale_items table
+                CREATE TABLE IF NOT EXISTS sale_items (
+                    id SERIAL PRIMARY KEY,
+                    sale_id INTEGER NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
+                    product_id INTEGER NOT NULL REFERENCES products(id),
+                    quantity INTEGER NOT NULL,
+                    unit_price DECIMAL(10, 2) NOT NULL,
+                    total_price DECIMAL(10, 2) NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
                 -- Add indexes for better performance
                 CREATE INDEX IF NOT EXISTS idx_products_business_id ON products(business_id);
                 CREATE INDEX IF NOT EXISTS idx_categories_business_id ON categories(business_id);
@@ -181,6 +206,10 @@ async function initializeDatabase() {
                 CREATE INDEX IF NOT EXISTS idx_customers_business_id ON customers(business_id);
                 CREATE INDEX IF NOT EXISTS idx_expenses_business_id ON expenses(business_id);
                 CREATE INDEX IF NOT EXISTS idx_expense_categories_business_id ON expense_categories(business_id);
+                CREATE INDEX IF NOT EXISTS idx_sales_business_id ON sales(business_id);
+                CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(sale_date);
+                CREATE INDEX IF NOT EXISTS idx_sale_items_sale_id ON sale_items(sale_id);
+                CREATE INDEX IF NOT EXISTS idx_sale_items_product_id ON sale_items(product_id);
             `;
             
             console.log('💾 Executing database schema creation...');

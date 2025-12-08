@@ -16,8 +16,8 @@ const getModern = async (req, res) => {
         // Fetch basic metrics for main dashboard (tenant-specific)
         const [productCountResult, salesTotalResult, todaySalesResult, lowStockResult] = await Promise.all([
             TenantDb.queryWithTenant(req.businessId, 'SELECT COUNT(*) as count FROM products'),
-            TenantDb.queryWithTenant(req.businessId, 'SELECT COALESCE(SUM(grand_total), 0) as total FROM sales'),
-            TenantDb.queryWithTenant(req.businessId, `SELECT COALESCE(SUM(grand_total), 0) as total FROM sales WHERE DATE(created_at) = CURRENT_DATE`),
+            TenantDb.queryWithTenant(req.businessId, 'SELECT COALESCE(SUM(total_amount), 0) as total FROM sales'),
+            TenantDb.queryWithTenant(req.businessId, `SELECT COALESCE(SUM(total_amount), 0) as total FROM sales WHERE DATE(sale_date) = CURRENT_DATE`),
             TenantDb.queryWithTenant(req.businessId, 'SELECT COUNT(*) as count FROM products WHERE stock < 10')
         ]);
 
