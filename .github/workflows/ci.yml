@@ -1,0 +1,70 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:12
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: smart_inventory_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    strategy:
+      matrix:
+        node-version: [14.x, 16.x, 18.x]
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Copy environment variables
+      run: |
+        cp .env.example .env
+        sed -i 's/DB_HOST=.*/DB_HOST=localhost/' .env
+        sed -i 's/DB_PORT=.*/DB_PORT=5432/' .env
+        sed -i 's/DB_NAME=.*/DB_NAME=smart_inventory_test/' .env
+        sed -i 's/DB_USER=.*/DB_USER=postgres/' .env
+        sed -i 's/DB_PASSWORD=.*/DB_PASSWORD=postgres/' .env
+        
+    - name: Run database migrations
+      run: npm run migrate
+      
+    - name: Run tests
+      run: npm test
+      env:
+        CI: true
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Deploy to production
+      run: echo "Deploying to production server..."
+      # Add your deployment steps here
