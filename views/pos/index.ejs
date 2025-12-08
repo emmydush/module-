@@ -31,17 +31,38 @@
             padding: 20px;
             display: flex;
             flex-direction: column;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
         
         .cart-items {
             flex: 1;
             overflow-y: auto;
             margin-bottom: 20px;
+            min-height: 200px;
         }
         
         .cart-summary {
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             padding-top: 15px;
+        }
+        
+        .alert-info {
+            background: rgba(58, 176, 192, 0.2);
+            border: 1px solid rgba(58, 176, 192, 0.3);
+            color: #3aabb0;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .total-row {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 1.1em;
         }
         
         .product-grid {
@@ -95,6 +116,91 @@
             justify-content: space-between;
             padding: 10px 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .cart-item.removing {
+            animation: fadeOut 0.3s ease forwards;
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+        
+        .payment-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .payment-option {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .payment-option:hover {
+            background: rgba(78, 115, 223, 0.3);
+        }
+        
+        .payment-option.active {
+            background: #4e73df;
+            border-color: #4e73df;
+        }
+        
+        .numpad {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .numpad-row {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .numpad-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .numpad-btn:hover {
+            background: rgba(78, 115, 223, 0.5);
+        }
+        
+        .numpad-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .numpad-btn.clear {
+            background: #e74a3b;
+        }
+        
+        .numpad-btn.backspace {
+            background: #f6c23e;
+        }
+        
+        .numpad-btn.equals {
+            background: #28a745;
         }
         
         .item-details {
@@ -388,11 +494,18 @@
                 <!-- Product Selection -->
                 <div class="product-selection">
                     <h5 class="mb-3">Products</h5>
+                    <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+                        <small>
+                            <i class="fas fa-info-circle me-2"></i>
+                            Click on products to add them to cart. Use the numeric keypad to enter cash amount.
+                        </small>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
                     
                     <!-- Barcode Scanner Input -->
                     <div class="scanner-input">
-                        <i class="fas fa-barcode scanner-icon"></i>
-                        <input type="text" class="form-control" id="barcodeInput" placeholder="Scan barcode or search products..." autofocus>
+                        <i class="fas fa-barcode scanner-icon" title="Scan barcode or enter product name"></i>
+                        <input type="text" class="form-control" id="barcodeInput" placeholder="Scan barcode or search products..." autofocus title="Enter barcode or product name to search">
                     </div>
                     
                     <!-- Camera Scanner Controls -->
@@ -433,71 +546,97 @@
                 <!-- Cart Section -->
                 <div class="cart-section">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0">Cart</h5>
-                        <span class="badge bg-primary" id="cartCount">0 items</span>
+                        <h5 class="mb-0">Shopping Cart</h5>
+                        <span class="badge bg-success" id="cartCount">0 items</span>
                     </div>
                     
                     <!-- Cart Items -->
                     <div class="cart-items" id="cartItems">
                         <!-- Cart items will be dynamically populated here -->
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-shopping-cart fa-2x mb-3"></i>
+                            <p>Your cart is empty</p>
+                            <small class="text-muted">Add products from the left panel</small>
+                        </div>
                     </div>
                     
                     <!-- Cart Summary -->
                     <div class="cart-summary">
-                        <div class="d-flex justify-content-between mb-1">
+                        <div class="summary-row">
                             <span>Subtotal:</span>
                             <span id="subtotal">$0.00</span>
                         </div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span>Tax:</span>
+                        <div class="summary-row">
+                            <span>Tax (10%):</span>
                             <span id="tax">$0.00</span>
                         </div>
-                        <div class="d-flex justify-content-between mb-2 pt-1 border-top border-secondary">
+                        <div class="summary-row total-row">
                             <strong>Total:</strong>
                             <strong id="total">$0.00</strong>
                         </div>
                         
                         <!-- Payment Methods -->
-                        <div class="payment-methods mb-2">
-                            <div class="payment-method active" onclick="selectPaymentMethod('cash')">
-                                <i class="fas fa-money-bill-wave"></i>
+                        <div class="payment-section mt-4">
+                            <h6 class="mb-3">Payment Method</h6>
+                            <div class="payment-options d-flex gap-2 mb-3">
+                                <button class="payment-option active" onclick="selectPaymentMethod('cash')">
+                                    <i class="fas fa-money-bill-wave me-2"></i>Cash
+                                </button>
+                                <button class="payment-option" onclick="selectPaymentMethod('card')">
+                                    <i class="fas fa-credit-card me-2"></i>Card
+                                </button>
+                                <button class="payment-option" onclick="selectPaymentMethod('mobile')">
+                                    <i class="fas fa-mobile-alt me-2"></i>Mobile
+                                </button>
                             </div>
-                            <div class="payment-method" onclick="selectPaymentMethod('card')">
-                                <i class="fas fa-credit-card"></i>
+                        
+                            <!-- Cash Payment Controls -->
+                            <div id="cashPaymentSection">
+                                <div class="mb-3">
+                                    <label class="form-label">Cash Received</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control text-end fs-5 fw-bold" id="cashReceived" value="0.00" readonly>
+                                    </div>
+                                </div>
+                                
+                                <div class="numpad mb-3">
+                                    <div class="numpad-row">
+                                        <button class="numpad-btn" onclick="addToInput('7')">7</button>
+                                        <button class="numpad-btn" onclick="addToInput('8')">8</button>
+                                        <button class="numpad-btn" onclick="addToInput('9')">9</button>
+                                    </div>
+                                    <div class="numpad-row">
+                                        <button class="numpad-btn" onclick="addToInput('4')">4</button>
+                                        <button class="numpad-btn" onclick="addToInput('5')">5</button>
+                                        <button class="numpad-btn" onclick="addToInput('6')">6</button>
+                                    </div>
+                                    <div class="numpad-row">
+                                        <button class="numpad-btn" onclick="addToInput('1')">1</button>
+                                        <button class="numpad-btn" onclick="addToInput('2')">2</button>
+                                        <button class="numpad-btn" onclick="addToInput('3')">3</button>
+                                    </div>
+                                    <div class="numpad-row">
+                                        <button class="numpad-btn" onclick="addToInput('0')">0</button>
+                                        <button class="numpad-btn" onclick="addToInput('.')">.</button>
+                                        <button class="numpad-btn clear" onclick="clearInput()">C</button>
+                                    </div>
+                                    <div class="numpad-row">
+                                        <button class="numpad-btn backspace" onclick="backspaceInput()">
+                                            <i class="fas fa-backspace"></i>
+                                        </button>
+                                        <button class="numpad-btn equals" onclick="calculateChange()">=</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="change-display d-flex justify-content-between align-items-center p-3 bg-light rounded mb-3">
+                                    <span>Change Due:</span>
+                                    <strong id="change" class="fs-4 text-success">$0.00</strong>
+                                </div>
                             </div>
-                            <div class="payment-method" onclick="selectPaymentMethod('mobile')">
-                                <i class="fas fa-mobile-alt"></i>
-                            </div>
                         </div>
                         
-                        <!-- Numeric Keypad for Cash Payment -->
-                        <div class="mb-2">
-                            <input type="text" class="form-control text-end fs-5 fw-bold" id="cashReceived" value="0.00" readonly>
-                        </div>
-                        
-                        <div class="numpad mb-2">
-                            <button class="numpad-btn" onclick="addToInput('7')">7</button>
-                            <button class="numpad-btn" onclick="addToInput('8')">8</button>
-                            <button class="numpad-btn" onclick="addToInput('9')">9</button>
-                            <button class="numpad-btn" onclick="addToInput('4')">4</button>
-                            <button class="numpad-btn" onclick="addToInput('5')">5</button>
-                            <button class="numpad-btn" onclick="addToInput('6')">6</button>
-                            <button class="numpad-btn" onclick="addToInput('1')">1</button>
-                            <button class="numpad-btn" onclick="addToInput('2')">2</button>
-                            <button class="numpad-btn" onclick="addToInput('3')">3</button>
-                            <button class="numpad-btn" onclick="addToInput('0')">0</button>
-                            <button class="numpad-btn" onclick="addToInput('.')">.</button>
-                            <button class="numpad-btn clear" onclick="clearInput()">C</button>
-                            <button class="numpad-btn" onclick="backspaceInput()"><i class="fas fa-backspace"></i></button>
-                            <button class="numpad-btn equals" onclick="calculateChange()" colspan="2">=</button>
-                        </div>
-                        
-                        <div class="d-flex justify-content-between">
-                            <span>Change:</span>
-                            <strong id="change">$0.00</strong>
-                        </div>
-                        
-                        <button class="btn btn-success w-100 mt-3" onclick="completeSale()">
+                        <button class="btn btn-success w-100 py-3 mt-2" onclick="completeSale()" title="Process the transaction and print receipt">
                             <i class="fas fa-check-circle me-2"></i>Complete Sale
                         </button>
                     </div>
@@ -649,8 +788,20 @@
         
         // Remove item from cart
         function removeFromCart(productId) {
-            cart = cart.filter(item => item.id !== productId);
-            renderCart();
+            // Add animation class to the item being removed
+            const itemToRemove = event.target.closest('.cart-item');
+            if (itemToRemove) {
+                itemToRemove.classList.add('removing');
+                
+                // Wait for animation to complete before removing
+                setTimeout(() => {
+                    cart = cart.filter(item => item.id !== productId);
+                    renderCart();
+                }, 300);
+            } else {
+                cart = cart.filter(item => item.id !== productId);
+                renderCart();
+            }
         }
         
         // Render cart
@@ -663,7 +814,13 @@
             document.getElementById('cartCount').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
             
             if (cart.length === 0) {
-                cartItems.innerHTML = '<div class="text-center text-muted py-5">Cart is empty</div>';
+                cartItems.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-shopping-cart fa-2x mb-3"></i>
+                        <p>Your cart is empty</p>
+                        <small class="text-muted">Add products from the left panel</small>
+                    </div>
+                `;
             } else {
                 cart.forEach(item => {
                     const cartItem = document.createElement('div');
@@ -673,15 +830,21 @@
                             <div class="item-name">${item.name}</div>
                             <div class="item-price">$${item.price.toFixed(2)} × ${item.quantity}</div>
                         </div>
-                        <div class="item-quantity">
-                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
-                            <span class="quantity-value">${item.quantity}</span>
-                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
-                        </div>
-                        <div class="item-total ms-2">
-                            $${(item.price * item.quantity).toFixed(2)}
-                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="removeFromCart(${item.id})">
-                                <i class="fas fa-times"></i>
+                        <div class="item-controls">
+                            <div class="item-quantity">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="quantity-value">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="item-total ms-3">
+                                <strong>$${(item.price * item.quantity).toFixed(2)}</strong>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger ms-2" onclick="removeFromCart(${item.id})" title="Remove item">
+                                <i class="fas fa-trash"></i>
                             </button>
                         </div>
                     `;
@@ -708,17 +871,17 @@
             currentPaymentMethod = method;
             
             // Update UI
-            document.querySelectorAll('.payment-method').forEach(el => {
+            document.querySelectorAll('.payment-option').forEach(el => {
                 el.classList.remove('active');
             });
             event.currentTarget.classList.add('active');
             
             // Show/hide cash input based on payment method
-            const cashReceived = document.getElementById('cashReceived');
+            const cashPaymentSection = document.getElementById('cashPaymentSection');
             if (method === 'cash') {
-                cashReceived.parentElement.style.display = 'block';
+                cashPaymentSection.style.display = 'block';
             } else {
-                cashReceived.parentElement.style.display = 'none';
+                cashPaymentSection.style.display = 'none';
             }
         }
         
@@ -773,13 +936,26 @@
                 return;
             }
             
-            // In a real application, this would send the sale data to the server
-            showNotification('Sale completed successfully!', 'success');
+            // Show processing indicator
+            const completeButton = event.target;
+            const originalText = completeButton.innerHTML;
+            completeButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            completeButton.disabled = true;
             
-            // Clear cart
-            cart = [];
-            renderCart();
-            clearInput();
+            // Simulate processing delay
+            setTimeout(() => {
+                // In a real application, this would send the sale data to the server
+                showNotification('Sale completed successfully!', 'success');
+                
+                // Clear cart
+                cart = [];
+                renderCart();
+                clearInput();
+                
+                // Restore button
+                completeButton.innerHTML = originalText;
+                completeButton.disabled = false;
+            }, 1000);
         }
         
         // Show notification

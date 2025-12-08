@@ -26,16 +26,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize charts
     initCharts();
     
-    // Sidebar menu active state
+    // Enhanced sidebar menu navigation
     const menuItems = document.querySelectorAll('.menu-item');
     menuItems.forEach(item => {
         item.addEventListener('click', function(e) {
-            // Only prevent default for placeholder links (those with href="#")
-            const link = this.querySelector('a');
-            if (link && link.getAttribute('href') === '#') {
-                e.preventDefault();
-            }
-            
+            // Add visual feedback immediately
             menuItems.forEach(i => i.classList.remove('active'));
             this.classList.add('active');
             
@@ -44,6 +39,34 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => {
                 this.classList.remove('clicked');
             }, 300);
+            
+            // Add smooth transition effect
+            document.body.classList.add('page-transition');
+            
+            // Show loading indicator
+            const loader = document.createElement('div');
+            loader.id = 'page-loader';
+            loader.innerHTML = `
+                <div class="loader-container">
+                    <div class="spinner"></div>
+                    <p>Loading...</p>
+                </div>
+            `;
+            document.body.appendChild(loader);
+            
+            // Scroll to top smoothly
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+            
+            setTimeout(() => {
+                document.body.classList.remove('page-transition');
+                const loaderElement = document.getElementById('page-loader');
+                if (loaderElement) {
+                    loaderElement.remove();
+                }
+            }, 500);
         });
     });
     
@@ -52,13 +75,33 @@ document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.querySelector('.sidebar');
     
     menuToggle.addEventListener('click', function() {
+        // Add animation classes
+        const menuItems = document.querySelectorAll('.menu-item');
+        
+        if (!sidebar.classList.contains('collapsed')) {
+            // Collapsing - fade out items
+            menuItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('fade-out');
+                }, index * 50);
+            });
+        } else {
+            // Expanding - fade in items
+            menuItems.forEach(item => {
+                item.classList.remove('fade-out');
+                item.classList.add('fade-in');
+            });
+        }
+        
         // Check if we're on mobile
         if (window.innerWidth <= 768) {
             // For mobile, toggle the 'active' class
             sidebar.classList.toggle('active');
         } else {
             // For desktop, toggle the 'collapsed' class
-            sidebar.classList.toggle('collapsed');
+            setTimeout(() => {
+                sidebar.classList.toggle('collapsed');
+            }, 200);
         }
         
         // Change icon based on state
@@ -70,6 +113,13 @@ document.addEventListener('DOMContentLoaded', function() {
             icon.classList.remove('fa-times');
             icon.classList.add('fa-bars');
         }
+        
+        // Remove animation classes after transition
+        setTimeout(() => {
+            menuItems.forEach(item => {
+                item.classList.remove('fade-in');
+            });
+        }, 500);
     });
     
     // Add hover effects to menu items

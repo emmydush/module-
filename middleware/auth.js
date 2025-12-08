@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const TenantDb = require('../utils/tenantDb');
+const db = require('../config/db');
 
 // Authentication middleware
 const authenticate = async (req, res, next) => {
@@ -37,7 +38,7 @@ const authorizeAdmin = async (req, res, next) => {
         // First authenticate the user
         await authenticate(req, res, async () => {
             // Check if user is a super admin
-            const userResult = await TenantDb.db.query(
+            const userResult = await db.query(
                 'SELECT role FROM users WHERE id = $1',
                 [req.userId]
             );

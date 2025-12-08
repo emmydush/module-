@@ -27,7 +27,7 @@
         <nav class="menu-nav">
             <ul class="menu-list">
                 <li class="menu-item">
-                    <a href="/dashboard/analytics" class="menu-link">
+                    <a href="/dashboard" class="menu-link">
                         <i class="fas fa-home menu-icon"></i>
                         <span class="menu-text">Home</span>
                     </a>
@@ -271,8 +271,33 @@
     <script src="/js/dashboard-script.js"></script>
     <script>
         function updateProfile() {
-            // In a real application, this would submit the form data to the server
-            alert('Profile updated successfully!');
+            const formData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            };
+            
+            fetch('/profile/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                } else {
+                    alert('Error updating profile: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating profile');
+            });
         }
         
         function updateProfilePicture() {
@@ -306,11 +331,31 @@
                 return;
             }
             
-            // In a real application, this would submit the password change request to the server
-            alert('Password changed successfully!');
+            const formData = {
+                currentPassword: currentPassword,
+                newPassword: newPassword
+            };
             
-            // Clear the form
-            document.getElementById('passwordForm').reset();
+            fetch('/profile/change-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password changed successfully!');
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    alert('Error changing password: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error changing password');
+            });
         }
     </script>
 </body>

@@ -6,93 +6,81 @@
     <title>Sign Up | Smart Inventory</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/login-style.css">
+    <link rel="stylesheet" href="/css/split-screen-auth.css">
 </head>
 <body>
-    <div class="header-bar">
-        <div class="header-content">
-            <h1 class="logo">Smart Solution</h1>
-            <p class="subtitle">Intelligent. Efficient. Simplified.</p>
-        </div>
+    <div class="page-header">
+        <h1>Smart Solution</h1>
+        <p>Intelligent. Efficient. Simplified.</p>
     </div>
-    <div class="login-container">
-        <div class="left-section">
-            <div class="logo-container">
-                <!-- Left section content moved to header -->
-            </div>
-        </div>
-        
-        <div class="center-card">
-            <div class="card-left">
-                <h2><i class="fas fa-user-plus me-2"></i>Create Account</h2>
-                
-                <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="fas fa-exclamation-circle me-1"></i><%= errorMessage %>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    
+    <div class="main-content">
+        <div class="auth-container">
+            <div class="content-container">
+                <div class="form-side">
+                    <div class="form-container">
+                        <h1>Create Account</h1>
+                        
+                        <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+                            <div style="background: #f8d7da; color: #721c24; padding: 0.75rem; border-radius: 5px; margin-bottom: 1rem; border: 1px solid #f5c6cb;">
+                                <%= errorMessage %>
+                            </div>
+                        <% } %>
+                        
+                        <form action="/auth/signup" method="POST">
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="businessName" name="businessName" placeholder="Business Name" 
+                                       value="<%= typeof oldInput !== 'undefined' && oldInput.businessName ? oldInput.businessName : '' %>" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="ownerName" name="ownerName" placeholder="Owner Name" 
+                                       value="<%= typeof oldInput !== 'undefined' && oldInput.ownerName ? oldInput.ownerName : '' %>" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Email Address" 
+                                       value="<%= typeof oldInput !== 'undefined' && oldInput.email ? oldInput.email : '' %>" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <div style="display: flex; align-items: center;">
+                                    <input type="checkbox" id="terms" name="terms" required style="margin-right: 10px;">
+                                    <label for="terms">I agree to the <a href="#" style="color: var(--green-primary);">Terms and Conditions</a></label>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn-submit">Create Account</button>
+                            
+                            <div class="auth-link">
+                                <a href="/auth/login">Already have an account? Sign in</a>
+                            </div>
+                        </form>
                     </div>
-                <% } %>
-                
-                <form action="/auth/signup" method="POST">
-                    <div class="mb-3">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-building"></i></span>
-                            <input type="text" class="form-control" id="businessName" name="businessName" placeholder="Business Name" 
-                                   value="<%= typeof oldInput !== 'undefined' && oldInput.businessName ? oldInput.businessName : '' %>" required>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user-tie"></i></span>
-                            <input type="text" class="form-control" id="ownerName" name="ownerName" placeholder="Owner Name" 
-                                   value="<%= typeof oldInput !== 'undefined' && oldInput.ownerName ? oldInput.ownerName : '' %>" required>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                            <input type="email" class="form-control" id="email" name="email" placeholder="Email Address" 
-                                   value="<%= typeof oldInput !== 'undefined' && oldInput.email ? oldInput.email : '' %>" required>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
-                        <label class="form-check-label" for="terms">I agree to the <a href="#" class="link">Terms and Conditions</a></label>
-                    </div>
-                    
-                    <button type="submit" class="btn btn-gradient w-100 mb-3">
-                        <i class="fas fa-user-plus me-2"></i>Create Account
-                    </button>
-                    
-                    <div class="text-center">
-                        <span>Already have an account? </span>
-                        <a href="/auth/login" class="link">Sign in</a>
-                    </div>
-                </form>
-            </div>
-            
-            <div class="card-right">
-                <div class="welcome-icon">
-                    <i class="fas fa-user-circle"></i>
                 </div>
-                <h2>Welcome!</h2>
-                <p>Join Smart Solution today to start managing your inventory efficiently.</p>
+                
+                <div class="welcome-side" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);">
+                    <div class="welcome-message">
+                        <h2>Welcome!</h2>
+                        <p>Join Smart Solution today to start managing your inventory efficiently.</p>
+                        <a href="/auth/login" class="btn-welcome">Already have an account? Sign in</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/js/login-script.js"></script>
+    <script>
+        // Simple social icon click handlers
+        document.querySelectorAll('.social-icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                alert('Social login feature coming soon!');
+            });
+        });
+    </script>
 </body>
 </html>

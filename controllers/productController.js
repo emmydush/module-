@@ -3,6 +3,7 @@ const TenantDb = require('../utils/tenantDb');
 // Render products list page
 exports.getProducts = async (req, res) => {
     try {
+        console.log('Fetching products for business ID:', req.businessId);
         const query = `
             SELECT p.*, c.name as category_name, u.name as unit_name
             FROM products p
@@ -13,13 +14,20 @@ exports.getProducts = async (req, res) => {
         const result = await TenantDb.queryWithTenant(req.businessId, query);
         const products = result.rows;
         
+        console.log('Products fetched successfully:', products.length);
+        
         res.render('products/list', { 
             pageTitle: 'Products',
-            products
+            products,
+            user: req.user
         });
     } catch (err) {
-        console.error(err);
-        res.redirect('/');
+        console.error('Error fetching products:', err);
+        res.status(500).render('error', { 
+            pageTitle: 'Error', 
+            message: 'Failed to load products', 
+            error: err 
+        });
     }
 };
 

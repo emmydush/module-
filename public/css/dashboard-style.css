@@ -28,6 +28,59 @@ body {
     color: var(--lightest-slate);
     min-height: 100vh;
     overflow-x: hidden;
+    transition: opacity 0.3s ease;
+}
+
+body.page-transition {
+    opacity: 0.7;
+    transform: scale(0.98);
+    transition: all 0.3s ease;
+}
+
+/* Loading indicator */
+#page-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 25, 47, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 0;
+    animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+.loader-container {
+    text-align: center;
+    color: var(--lightest-slate);
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(0, 123, 255, 0.3);
+    border-top: 5px solid var(--accent-cyan);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loader-container p {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
 }
 
 /* Sidebar */
@@ -41,12 +94,28 @@ body {
     padding: 20px 0;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
     z-index: 1000;
-    transition: var(--transition);
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     transform: translateX(0);
+    overflow: hidden;
 }
 
 .sidebar.collapsed {
-    transform: translateX(-180px);
+    transform: translateX(-200px);
+    width: 60px;
+}
+
+/* Animated entrance for sidebar */
+.sidebar {
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
 }
 
 .profile-card {
@@ -57,7 +126,16 @@ body {
     margin: 0 15px 20px;
     box-shadow: var(--glow-aqua);
     border-radius: 50px;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
+}
+
+.sidebar.collapsed .profile-card {
+    padding: 15px 10px;
+    margin: 0 10px 15px;
+    justify-content: center;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
 }
 
 .profile-img {
@@ -67,14 +145,40 @@ body {
     overflow: hidden;
     margin-right: 15px;
     border: 2px solid var(--accent-aqua);
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
+}
+
+.sidebar.collapsed .profile-img {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
 }
 
 .profile-img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
+}
+
+/* Make sure profile images in the sidebar are always visible */
+.sidebar .profile-img img {
+    display: block;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    border: 2px solid rgba(255,255,255,0.06);
+}
+
+.profile-info {
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.sidebar.collapsed .profile-info {
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
 
 .profile-info h5 {
@@ -82,14 +186,14 @@ body {
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 5px;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
 }
 
 .profile-info p {
     color: var(--slate);
     font-size: 13px;
     margin-bottom: 0;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
 }
 
 .menu-nav {
@@ -106,8 +210,13 @@ body {
 .menu-item {
     margin-bottom: 5px;
     position: relative;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
     transform-origin: left center;
+}
+
+.sidebar.collapsed .menu-item {
+    display: flex;
+    justify-content: center;
 }
 
 .menu-item::before {
@@ -127,6 +236,22 @@ body {
     transform: scaleY(1);
 }
 
+.menu-item.active .menu-link {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+    }
+}
+
 .menu-item.clicked {
     transform: scale(0.98);
     transition: transform 0.1s ease;
@@ -138,11 +263,18 @@ body {
     padding: 12px 20px;
     text-decoration: none;
     color: var(--slate);
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
     border-radius: 0 30px 30px 0;
     margin-right: 15px;
     position: relative;
     overflow: hidden;
+}
+
+.sidebar.collapsed .menu-link {
+    padding: 15px 10px;
+    border-radius: 50%;
+    margin: 0 10px 5px;
+    justify-content: center;
 }
 
 .menu-link::after {
@@ -168,6 +300,13 @@ body {
     color: white;
     box-shadow: var(--glow-cyan);
     transform: translateX(5px);
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {transform: translateX(5px);}
+    40% {transform: translateX(8px);}
+    60% {transform: translateX(7px);}
 }
 
 .menu-icon {
@@ -175,18 +314,29 @@ body {
     text-align: center;
     margin-right: 15px;
     font-size: 18px;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
 }
 
 .menu-link:hover .menu-icon {
     transform: scale(1.2);
 }
 
+.sidebar.collapsed .menu-icon {
+    margin-right: 0;
+}
+
 .menu-text {
     font-size: 15px;
     font-weight: 500;
-    transition: var(--menu-transition);
+    transition: all 0.3s ease;
     opacity: 1;
+}
+
+.sidebar.collapsed .menu-text {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
 
 .menu-item:not(:hover) .menu-text {
@@ -195,6 +345,27 @@ body {
 
 .logout-item {
     margin-top: auto;
+}
+
+/* Fade in/out animation for menu items */
+.menu-item {
+    opacity: 1;
+    transform: translateX(0);
+    transition: all 0.3s ease;
+}
+
+.sidebar.collapsed .menu-item {
+    opacity: 0.8;
+}
+
+.menu-item.fade-out {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.menu-item.fade-in {
+    opacity: 1;
+    transform: translateX(0);
 }
 
 /* Animated Menu Toggle Button */
@@ -242,20 +413,38 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 15px 30px;
-    background-color: var(--medium-navy);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(90deg, var(--darker-navy), var(--medium-navy));
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     position: sticky;
     top: 0;
     z-index: 999;
+    border-bottom: 1px solid rgba(0, 232, 255, 0.2);
+    backdrop-filter: blur(10px);
 }
 
-.brand-logo h3 {
-    color: var(--white);
-    font-weight: 700;
-    letter-spacing: 1px;
+.brand {
+    display: flex;
+    align-items: center;
+}
+
+.brand-logo {
+    font-size: 24px;
+    font-weight: 800;
     background: linear-gradient(90deg, var(--accent-cyan), var(--accent-aqua));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    margin: 0;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(0, 232, 255, 0.3);
+}
+
+.brand-subtitle {
+    font-size: 12px;
+    color: var(--slate);
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid var(--slate);
+    opacity: 0.8;
 }
 
 .top-bar-right {
@@ -267,6 +456,53 @@ body {
     color: var(--slate);
     margin-right: 20px;
     font-size: 14px;
+    background: rgba(136, 146, 176, 0.1);
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid rgba(136, 146, 176, 0.2);
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.date-time:hover {
+    background: rgba(0, 123, 255, 0.2);
+    border-color: var(--accent-cyan);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+}
+
+/* Search Bar */
+.search-bar .form-control {
+    background: rgba(136, 146, 176, 0.1) !important;
+    border: 1px solid rgba(136, 146, 176, 0.2) !important;
+    color: var(--lightest-slate) !important;
+    border-radius: 20px 0 0 20px !important;
+    width: 200px;
+    transition: all 0.3s ease;
+}
+
+.search-bar .form-control:focus {
+    background: rgba(0, 123, 255, 0.2) !important;
+    border-color: var(--accent-cyan) !important;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25) !important;
+}
+
+.search-bar .form-control::placeholder {
+    color: var(--slate) !important;
+    opacity: 0.7;
+}
+
+.search-bar .btn {
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-aqua)) !important;
+    border: none !important;
+    border-radius: 0 20px 20px 0 !important;
+    color: white !important;
+    transition: all 0.3s ease;
+}
+
+.search-bar .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
 }
 
 .top-icons {
@@ -277,13 +513,44 @@ body {
 .icon-link {
     color: var(--slate);
     font-size: 18px;
-    transition: var(--transition);
+    transition: all 0.3s ease;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    position: relative;
 }
 
 .icon-link:hover {
     color: var(--accent-aqua);
+    background: rgba(0, 123, 255, 0.1);
     text-shadow: var(--glow-aqua);
     transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    animation: pulse 2s infinite;
+}
+
+.dropdown-toggle::after {
+    display: none;
 }
 
 .dashboard-content {
@@ -549,6 +816,22 @@ body {
     align-items: center;
     margin-bottom: 15px;
 }
+
+    /* Ensure empty-state messages are visible on dark background */
+    .products-table-section .card-body .text-center h4 {
+        color: var(--white);
+        font-weight: 700;
+    }
+
+    .products-table-section .card-body .text-center p.text-muted {
+        color: var(--slate) !important;
+        opacity: 0.95;
+    }
+
+    .products-table-section .card-body .text-center .btn-primary {
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-aqua));
+        border: none;
+    }
 
 .activity-icon {
     width: 40px;
@@ -1025,6 +1308,24 @@ body {
     
     .top-bar {
         padding: 15px;
+    }
+    
+    .search-bar {
+        display: none;
+    }
+    
+    .date-time {
+        margin-right: 10px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+    
+    .brand-subtitle {
+        display: none;
+    }
+    
+    .brand-logo {
+        font-size: 20px;
     }
     
     .dashboard-content {

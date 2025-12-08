@@ -29,7 +29,7 @@ app.use('/superadmin', require('./routes/superadmin'));
 // Authentication middleware
 const { authenticate } = require('./middleware/auth');
 
-// Root route - redirect to dashboard if authenticated, otherwise to login
+// Root route - redirect to main dashboard if authenticated, otherwise to login
 app.get('/', authenticate, (req, res) => {
     res.redirect('/dashboard');
 });
@@ -37,66 +37,188 @@ app.get('/', authenticate, (req, res) => {
 // Dashboard routes (protected)
 const dashboardController = require('./controllers/dashboardController');
 
-app.get('/dashboard', authenticate, dashboardController.getDashboard);
+app.get('/dashboard', authenticate, dashboardController.getModern);
 
-app.get('/dashboard/analytics', authenticate, dashboardController.getAnalytics);
+app.get('/dashboard/modern', authenticate, dashboardController.getModern);
 
 // Products routes (protected)
-app.get('/products', authenticate, (req, res) => {
-    res.render('products/list');
-});
+const productController = require('./controllers/productController');
 
-app.get('/products/add', authenticate, (req, res) => {
-    res.render('products/add');
-});
+app.get('/products', authenticate, productController.getProducts);
 
-app.get('/products/edit/:id', authenticate, (req, res) => {
-    res.render('products/edit');
-});
+app.get('/products/add', authenticate, productController.getAddProduct);
+
+app.get('/products/edit/:id', authenticate, productController.getEditProduct);
 
 // Categories routes (protected)
-app.get('/categories', authenticate, (req, res) => {
-    res.render('categories/list');
+app.get('/categories', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('categories/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('categories/list', { user: null });
+    }
 });
 
 // Units routes (protected)
-app.get('/units', authenticate, (req, res) => {
-    res.render('units/list');
+app.get('/units', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('units/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('units/list', { user: null });
+    }
 });
 
 // Customers routes (protected)
-app.get('/customers', authenticate, (req, res) => {
-    res.render('customers/list');
+app.get('/customers', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('customers/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('customers/list', { user: null });
+    }
 });
 
 // Suppliers routes (protected)
-app.get('/suppliers', authenticate, (req, res) => {
-    res.render('suppliers/list');
+app.get('/suppliers', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('suppliers/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('suppliers/list', { user: null });
+    }
 });
 
 // Sales routes (protected)
-app.get('/sales', authenticate, (req, res) => {
-    res.render('sales/list');
+app.get('/sales', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('sales/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('sales/list', { user: null });
+    }
 });
 
 // Purchases routes (protected)
-app.get('/purchases', authenticate, (req, res) => {
-    res.render('purchases/list');
+app.get('/purchases', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('purchases/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('purchases/list', { user: null });
+    }
 });
 
 // Expenses routes (protected)
-app.get('/expenses', authenticate, (req, res) => {
-    res.render('expenses/list');
+app.get('/expenses', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('expenses/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('expenses/list', { user: null });
+    }
 });
 
 // Reports routes (protected)
-app.get('/reports', authenticate, (req, res) => {
-    res.render('reports/list');
+app.get('/reports', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('reports/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('reports/list', { user: null });
+    }
 });
 
 // Settings routes (protected)
-app.get('/settings', authenticate, (req, res) => {
-    res.render('settings/list');
+app.get('/settings', authenticate, async (req, res) => {
+    try {
+        // Fetch user data
+        const db = require('./config/db');
+        const userResult = await db.query(
+            'SELECT owner_name, email, role FROM users WHERE id = $1', 
+            [req.userId]
+        );
+        
+        const user = userResult.rows[0];
+        
+        res.render('settings/list', { user: user });
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        res.render('settings/list', { user: null });
+    }
 });
 
 // POS routes (protected)
@@ -107,6 +229,8 @@ app.get('/pos', authenticate, (req, res) => {
 // Profile routes (protected)
 const profileController = require('./controllers/profileController');
 app.get('/profile', authenticate, profileController.getProfile);
+app.post('/profile/update', authenticate, profileController.updateProfile);
+app.post('/profile/change-password', authenticate, profileController.changePassword);
 
 // Start server
 app.listen(PORT, () => {

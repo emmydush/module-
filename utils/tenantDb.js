@@ -40,15 +40,78 @@ class TenantDb {
     
     // Add tenant_id condition to WHERE clause
     static addTenantCondition(text, paramIndex) {
-        // Check if query already has a WHERE clause
-        const lowerText = text.toLowerCase();
-        if (lowerText.includes('where')) {
-            // Add tenant_id condition with AND
-            return `${text} AND business_id = $${paramIndex}`;
-        } else {
-            // Add WHERE clause with tenant_id condition
-            return `${text} WHERE business_id = $${paramIndex}`;
+        console.log('Original query:', text);
+        
+        // Extract the main table name and alias from the FROM clause
+        // Handle both simple and complex queries with JOINs
+        let tableName = 'products'; // default to products
+        let tableAlias = null;
+        
+        // Match the first table after FROM (the main table)
+        const fromMatch = text.match(/FROM\s+(\w+)(?:\s+(\w+))?/i);
+        if (fromMatch) {
+            tableName = fromMatch[1];
+            // If the token after the table name is a SQL keyword (e.g., WHERE, JOIN),
+            // it is not an alias. Only treat it as an alias when it's a simple identifier.
+            const possibleAlias = fromMatch[2] || null;
+            if (possibleAlias && /^(where|join|left|right|inner|on|group|order|limit|having|values)$/i.test(possibleAlias)) {
+                tableAlias = null;
+            } else {
+                tableAlias = possibleAlias;
+            }
         }
+        
+        // Use alias if available, otherwise use table name
+        const tableRef = tableAlias || tableName;
+        
+        // Check for ORDER BY clause to insert WHERE before it
+        const lowerText = text.toLowerCase();
+        const orderByIndex = lowerText.indexOf('order by');
+        
+        let result;
+        if (orderByIndex !== -1) {
+            // Insert WHERE clause before ORDER BY
+            const beforeOrderBy = text.substring(0, orderByIndex);
+            const afterOrderBy = text.substring(orderByIndex);
+            
+            // Check if there's already a WHERE clause
+            const whereIndex = lowerText.indexOf('where');
+            if (whereIndex !== -1 && whereIndex < orderByIndex) {
+                // Add AND condition to existing WHERE clause
+                // Make sure we're not adding to a subquery WHERE clause
+                const beforeWhere = text.substring(0, whereIndex);
+                const afterWhere = text.substring(whereIndex + 5, orderByIndex);
+                result = `${beforeWhere} WHERE ${afterWhere} AND ${tableRef}.business_id = $${paramIndex} ${afterOrderBy}`;
+            } else {
+                // Add new WHERE clause
+                result = `${beforeOrderBy} WHERE ${tableRef}.business_id = $${paramIndex} ${afterOrderBy}`;
+            }
+        } else {
+            // No ORDER BY, use simple approach
+            const whereIndex = lowerText.indexOf('where');
+            if (whereIndex !== -1) {
+                // Add AND condition to existing WHERE clause
+                const beforeWhere = text.substring(0, whereIndex + 5); // Include 'WHERE'
+                const afterWhere = text.substring(whereIndex + 5).trim();
+                            
+                // Check if there's already a business_id condition to avoid duplication
+                if (!text.toLowerCase().includes(`${tableRef.toLowerCase()}.business_id`)) {
+                    result = `${beforeWhere} ${afterWhere} AND ${tableRef}.business_id = $${paramIndex}`;
+                } else {
+                    result = text;
+                }
+            } else {
+                // Add new WHERE clause only if business_id condition doesn't exist
+                if (!text.toLowerCase().includes(`${tableRef.toLowerCase()}.business_id`)) {
+                    result = `${text} WHERE ${tableRef}.business_id = $${paramIndex}`;
+                } else {
+                    result = text;
+                }
+            }
+        }
+        
+        console.log('Modified query:', result);
+        return result;
     }
     
     // Add tenant_id to INSERT statement
