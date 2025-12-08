@@ -372,7 +372,7 @@ body.page-transition {
 .menu-toggle {
     position: fixed;
     top: 20px;
-    left: 270px;
+    left: 15px;
     background: var(--accent-cyan);
     color: white;
     border: none;
@@ -395,6 +395,10 @@ body.page-transition {
 
 .sidebar.collapsed ~ .menu-toggle {
     left: 90px;
+}
+
+.sidebar.active ~ .menu-toggle {
+    left: 270px;
 }
 
 .sidebar.collapsed ~ .main-content {
@@ -1452,5 +1456,4 @@ body.page-transition {
         height: 40px;
         font-size: 18px;
     }
-    
 }
