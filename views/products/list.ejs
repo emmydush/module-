@@ -8,6 +8,109 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/dashboard-style.css">
+    <style>
+        /* Enhanced responsive styles for products page */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .header-right {
+                width: 100%;
+            }
+            
+            .header-right .btn {
+                width: 100%;
+            }
+            
+            .filter-section .row {
+                --bs-gutter-x: 0.5rem;
+            }
+            
+            .filter-section .col-md-3 {
+                margin-bottom: 10px;
+            }
+            
+            .filter-section .form-control,
+            .filter-section .form-select {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .table-responsive {
+                font-size: 14px;
+            }
+            
+            .product-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .product-thumb {
+                margin-bottom: 5px;
+                width: 30px;
+                height: 30px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .action-buttons .btn {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+            
+            .pagination-info {
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dashboard-content {
+                padding: 15px 10px;
+            }
+            
+            .dashboard-header {
+                padding: 0 10px;
+            }
+            
+            .filter-section {
+                padding: 0 10px;
+            }
+            
+            .filter-section .row {
+                flex-direction: column;
+            }
+            
+            .filter-section .col-md-3 {
+                width: 100%;
+                max-width: 100%;
+                flex: 0 0 100%;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px;
+            }
+            
+            .card-header {
+                padding: 15px;
+            }
+            
+            .card-body {
+                padding: 15px;
+            }
+            
+            .product-thumb {
+                width: 25px;
+                height: 25px;
+            }
+        }
+    </style>
 </head>
 <body>
     <!-- Sidebar -->

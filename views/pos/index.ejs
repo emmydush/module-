@@ -323,6 +323,133 @@
         .numpad-btn.clear:hover {
             background: #c23427;
         }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 992px) {
+            .pos-container {
+                flex-direction: column;
+                height: auto;
+                gap: 15px;
+            }
+            
+            .product-selection {
+                order: 2;
+                padding: 15px;
+            }
+            
+            .cart-section {
+                order: 1;
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 10px;
+            }
+            
+            .product-card {
+                padding: 8px;
+            }
+            
+            .product-image {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .product-name {
+                font-size: 11px;
+            }
+            
+            .product-price {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .pos-container {
+                padding: 10px;
+                gap: 10px;
+            }
+            
+            .product-selection,
+            .cart-section {
+                padding: 10px;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+                gap: 8px;
+            }
+            
+            .cart-item {
+                padding: 8px 0;
+                font-size: 14px;
+            }
+            
+            .numpad-btn {
+                padding: 10px;
+                font-size: 16px;
+            }
+            
+            .payment-options {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .payment-option {
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .pos-container {
+                padding: 5px;
+                gap: 8px;
+            }
+            
+            .product-selection,
+            .cart-section {
+                padding: 8px;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+                gap: 6px;
+            }
+            
+            .product-card {
+                padding: 6px;
+            }
+            
+            .product-image {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .product-name {
+                font-size: 10px;
+            }
+            
+            .product-price {
+                font-size: 11px;
+            }
+            
+            .numpad-btn {
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .summary-row {
+                font-size: 14px;
+            }
+            
+            .total-row {
+                font-size: 16px;
+            }
+        }
     </style>
 </head>
 <body>

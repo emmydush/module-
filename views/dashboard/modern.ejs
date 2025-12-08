@@ -319,7 +319,59 @@
             color: #ffc107;
         }
         
-        /* Mobile-specific improvements */
+        /* Enhanced Mobile-specific improvements */
+        @media (max-width: 1200px) {
+            .circular-charts-row {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .circular-chart {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .circular-chart-value {
+                font-size: 1.1rem;
+            }
+            
+            .circular-chart-label {
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+            
+            .stat-card {
+                padding: 1.25rem;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+            
+            .stat-title {
+                font-size: 0.9rem;
+            }
+            
+            .stat-icon {
+                font-size: 1.5rem;
+                width: 40px;
+                height: 40px;
+            }
+        }
+        
         @media (max-width: 767.98px) {
             .welcome-heading {
                 font-size: 1.75rem;
@@ -334,6 +386,7 @@
             
             .stats-grid {
                 margin-bottom: 1rem;
+                grid-template-columns: 1fr;
             }
             
             .charts-row {
@@ -342,6 +395,34 @@
             
             .circular-charts-row {
                 margin-bottom: 1rem;
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+            
+            .circular-chart {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .circular-chart-value {
+                font-size: 1rem;
+            }
+            
+            .circular-chart-label {
+                font-size: 0.85rem;
             }
         }
         
@@ -366,6 +447,52 @@
             .table-header {
                 flex-direction: column;
                 align-items: flex-start;
+            }
+            
+            .chart-controls {
+                width: 100%;
+                justify-content: flex-start;
+                margin-top: 10px;
+            }
+            
+            .chart-container {
+                height: 180px;
+            }
+            
+            .circular-charts-row {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 1rem;
+            }
+            
+            .circular-chart {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .circular-chart-value {
+                font-size: 0.9rem;
+            }
+            
+            .circular-chart-label {
+                font-size: 0.8rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-number {
+                font-size: 1.25rem;
+            }
+            
+            .stat-title {
+                font-size: 0.85rem;
+            }
+            
+            .stat-icon {
+                font-size: 1.25rem;
+                width: 35px;
+                height: 35px;
             }
         }
     </style>

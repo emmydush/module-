@@ -8,6 +8,95 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/dashboard-style.css">
+    <style>
+        /* Enhanced responsive styles for add product page */
+        @media (max-width: 992px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .header-right {
+                width: 100%;
+            }
+            
+            .header-right .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-label {
+                font-size: 14px;
+            }
+            
+            .form-control,
+            .form-select {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .input-group-text {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .btn {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .form-actions .btn {
+                width: 100%;
+            }
+            
+            .product-image-upload {
+                margin-top: 20px;
+                text-align: center;
+            }
+            
+            .image-preview-container {
+                max-width: 200px;
+                margin: 0 auto;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dashboard-content {
+                padding: 15px 10px;
+            }
+            
+            .card-header,
+            .card-body {
+                padding: 15px;
+            }
+            
+            .row {
+                flex-direction: column;
+            }
+            
+            .col-md-8,
+            .col-md-4 {
+                width: 100%;
+                max-width: 100%;
+                flex: 0 0 100%;
+            }
+            
+            .image-preview-container {
+                max-width: 150px;
+            }
+            
+            .form-check {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
 </head>
 <body>
     <!-- Sidebar -->
