@@ -7,7 +7,7 @@ services:
     startCommand: npm start
     envVars:
       - key: NODE_VERSION
-        value: 14
+        value: 18
       - key: PORT
         value: 3000
       - key: JWT_SECRET
