@@ -232,6 +232,11 @@ app.get('/profile', authenticate, profileController.getProfile);
 app.post('/profile/update', authenticate, profileController.updateProfile);
 app.post('/profile/change-password', authenticate, profileController.changePassword);
 
+// Health check endpoint
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
+});
+
 // Start server
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
