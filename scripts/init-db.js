@@ -65,145 +65,125 @@ async function initializeDatabase() {
         
         if (missingCoreTables.length === 0) {
             console.log('✅ All core tables already exist. Database initialization complete.');
-            return;
+        } else {
+            console.log('🛠️  Creating missing tables:', missingCoreTables.join(', '));
+            
+            // Create tables in the correct order
+            const createTablesSQL = `
+                -- Create users table
+                CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    business_name VARCHAR(255) NOT NULL,
+                    owner_name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) UNIQUE NOT NULL,
+                    password VARCHAR(255) NOT NULL,
+                    role VARCHAR(50) DEFAULT 'admin',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create businesses table for multi-tenancy
+                CREATE TABLE IF NOT EXISTS businesses (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255) NOT NULL,
+                    owner_id INTEGER REFERENCES users(id),
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create categories table with tenant isolation
+                CREATE TABLE IF NOT EXISTS categories (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    name VARCHAR(255) NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create units table with tenant isolation
+                CREATE TABLE IF NOT EXISTS units (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    name VARCHAR(100) NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create products table with tenant isolation
+                CREATE TABLE IF NOT EXISTS products (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    name VARCHAR(255) NOT NULL,
+                    category_id INTEGER,
+                    unit_id INTEGER,
+                    price DECIMAL(10, 2) NOT NULL,
+                    stock INTEGER NOT NULL DEFAULT 0,
+                    barcode VARCHAR(100),
+                    image_url TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create suppliers table
+                CREATE TABLE IF NOT EXISTS suppliers (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    name VARCHAR(255) NOT NULL,
+                    contact_person VARCHAR(255),
+                    email VARCHAR(255),
+                    phone VARCHAR(50),
+                    address TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create customers table
+                CREATE TABLE IF NOT EXISTS customers (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255),
+                    phone VARCHAR(50),
+                    address TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create expense_categories table
+                CREATE TABLE IF NOT EXISTS expense_categories (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    name VARCHAR(255) NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Create expenses table
+                CREATE TABLE IF NOT EXISTS expenses (
+                    id SERIAL PRIMARY KEY,
+                    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+                    category_id INTEGER REFERENCES expense_categories(id),
+                    amount DECIMAL(10, 2) NOT NULL,
+                    description TEXT,
+                    expense_date DATE NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                -- Add indexes for better performance
+                CREATE INDEX IF NOT EXISTS idx_products_business_id ON products(business_id);
+                CREATE INDEX IF NOT EXISTS idx_categories_business_id ON categories(business_id);
+                CREATE INDEX IF NOT EXISTS idx_units_business_id ON units(business_id);
+                CREATE INDEX IF NOT EXISTS idx_suppliers_business_id ON suppliers(business_id);
+                CREATE INDEX IF NOT EXISTS idx_customers_business_id ON customers(business_id);
+                CREATE INDEX IF NOT EXISTS idx_expenses_business_id ON expenses(business_id);
+                CREATE INDEX IF NOT EXISTS idx_expense_categories_business_id ON expense_categories(business_id);
+            `;
+            
+            console.log('💾 Executing database schema creation...');
+            await client.query(createTablesSQL);
+            console.log('✅ Database tables created successfully');
         }
-        
-        console.log('🛠️  Creating missing tables:', missingCoreTables.join(', '));
-        
-        // Create tables in the correct order
-        const createTablesSQL = `
-            -- Create users table
-            CREATE TABLE IF NOT EXISTS users (
-                id SERIAL PRIMARY KEY,
-                business_name VARCHAR(255) NOT NULL,
-                owner_name VARCHAR(255) NOT NULL,
-                email VARCHAR(255) UNIQUE NOT NULL,
-                password VARCHAR(255) NOT NULL,
-                role VARCHAR(50) DEFAULT 'admin',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create businesses table for multi-tenancy
-            CREATE TABLE IF NOT EXISTS businesses (
-                id SERIAL PRIMARY KEY,
-                name VARCHAR(255) NOT NULL,
-                owner_id INTEGER REFERENCES users(id),
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create categories table with tenant isolation
-            CREATE TABLE IF NOT EXISTS categories (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                name VARCHAR(255) NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create units table with tenant isolation
-            CREATE TABLE IF NOT EXISTS units (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                name VARCHAR(100) NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create products table with tenant isolation
-            CREATE TABLE IF NOT EXISTS products (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                name VARCHAR(255) NOT NULL,
-                category_id INTEGER,
-                unit_id INTEGER,
-                price DECIMAL(10, 2) NOT NULL,
-                stock INTEGER NOT NULL DEFAULT 0,
-                barcode VARCHAR(100),
-                image_url TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create suppliers table
-            CREATE TABLE IF NOT EXISTS suppliers (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                name VARCHAR(255) NOT NULL,
-                contact_person VARCHAR(255),
-                email VARCHAR(255),
-                phone VARCHAR(50),
-                address TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create customers table
-            CREATE TABLE IF NOT EXISTS customers (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                name VARCHAR(255) NOT NULL,
-                email VARCHAR(255),
-                phone VARCHAR(50),
-                address TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create expense_categories table
-            CREATE TABLE IF NOT EXISTS expense_categories (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                name VARCHAR(255) NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Create expenses table
-            CREATE TABLE IF NOT EXISTS expenses (
-                id SERIAL PRIMARY KEY,
-                business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-                category_id INTEGER REFERENCES expense_categories(id),
-                amount DECIMAL(10, 2) NOT NULL,
-                description TEXT,
-                expense_date DATE NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-            
-            -- Add indexes for better performance
-            CREATE INDEX IF NOT EXISTS idx_products_business_id ON products(business_id);
-            CREATE INDEX IF NOT EXISTS idx_categories_business_id ON categories(business_id);
-            CREATE INDEX IF NOT EXISTS idx_units_business_id ON units(business_id);
-            CREATE INDEX IF NOT EXISTS idx_suppliers_business_id ON suppliers(business_id);
-            CREATE INDEX IF NOT EXISTS idx_customers_business_id ON customers(business_id);
-            CREATE INDEX IF NOT EXISTS idx_expenses_business_id ON expenses(business_id);
-            CREATE INDEX IF NOT EXISTS idx_expense_categories_business_id ON expense_categories(business_id);
-        `;
-        
-        console.log('💾 Executing database schema creation...');
-        await client.query(createTablesSQL);
-        console.log('✅ Database tables created successfully');
-        
-        // Insert default data if needed
-        console.log('🌱 Inserting default data...');
-        const defaultCategories = [
-            'Electronics',
-            'Clothing',
-            'Food & Beverages',
-            'Home & Garden',
-            'Sports & Outdoors'
-        ];
-        
-        const defaultExpenseCategories = [
-            'Rent',
-            'Utilities',
-            'Salaries',
-            'Marketing',
-            'Maintenance',
-            'Office Supplies'
-        ];
         
         // Test the connection one more time
         console.log('🔍 Final connection test...');

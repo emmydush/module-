@@ -260,6 +260,17 @@ async function initializeApp() {
     try {
         console.log('🚀 Initializing application...');
         
+        // Run database initialization
+        console.log('💾 Initializing database...');
+        const { execSync } = require('child_process');
+        try {
+            const result = execSync('node scripts/init-db.js', { stdio: 'inherit' });
+            console.log('✅ Database initialization completed');
+        } catch (initErr) {
+            console.error('❌ Database initialization failed:', initErr.message);
+            // Continue anyway as tables might already exist
+        }
+        
         // Test database connection
         const db = require('./config/db');
         await db.query('SELECT NOW()');
