@@ -76,27 +76,35 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (menuToggle && sidebar) {
         menuToggle.addEventListener('click', function() {
-            // Add animation classes
-            const menuItems = document.querySelectorAll('.menu-item');
-            
+            // Check if we're on mobile
             if (window.innerWidth <= 768) {
                 // For mobile, toggle the 'active' class
                 sidebar.classList.toggle('active');
+                
+                // Change icon based on state
+                const icon = this.querySelector('i');
+                if (sidebar.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
             } else {
                 // For desktop, toggle the 'collapsed' class
                 setTimeout(() => {
                     sidebar.classList.toggle('collapsed');
                 }, 200);
-            }
-            
-            // Change icon based on state
-            const icon = this.querySelector('i');
-            if (sidebar.classList.contains('active') || !sidebar.classList.contains('collapsed')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+                
+                // Change icon based on state
+                const icon = this.querySelector('i');
+                if (sidebar.classList.contains('collapsed')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
             }
         });
     }
@@ -366,12 +374,36 @@ function initCharts() {
 // Toggle sidebar on mobile
 function toggleSidebar() {
     const sidebar = document.querySelector('.sidebar');
-    // Check if we're on mobile
-    if (window.innerWidth <= 768) {
-        // For mobile, toggle the 'active' class
-        sidebar.classList.toggle('active');
-    } else {
-        // For desktop, toggle the 'collapsed' class
-        sidebar.classList.toggle('collapsed');
+    const menuToggle = document.getElementById('menuToggle');
+    
+    if (sidebar && menuToggle) {
+        // Check if we're on mobile
+        if (window.innerWidth <= 768) {
+            // For mobile, toggle the 'active' class
+            sidebar.classList.toggle('active');
+            
+            // Change icon based on state
+            const icon = menuToggle.querySelector('i');
+            if (sidebar.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        } else {
+            // For desktop, toggle the 'collapsed' class
+            sidebar.classList.toggle('collapsed');
+            
+            // Change icon based on state
+            const icon = menuToggle.querySelector('i');
+            if (sidebar.classList.contains('collapsed')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        }
     }
 }
