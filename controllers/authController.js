@@ -85,10 +85,24 @@ exports.postLogin = [
             
             res.redirect('/dashboard');
         } catch (err) {
-            console.error(err);
+            console.error('Login error:', err);
+            console.error('Error stack:', err.stack);
+            
+            // Provide more specific error messages
+            let errorMessage = 'An error occurred. Please try again.';
+            if (err.code === '23505') {
+                errorMessage = 'Email already exists. Please use a different email or try logging in.';
+            } else if (err.code === '28P01') {
+                errorMessage = 'Database authentication failed. Please contact support.';
+            } else if (err.code === 'ECONNREFUSED') {
+                errorMessage = 'Unable to connect to database. Please try again later.';
+            } else if (process.env.NODE_ENV === 'development') {
+                errorMessage += ` Details: ${err.message}`;
+            }
+            
             res.status(500).render('auth/login', {
                 pageTitle: 'Login',
-                errorMessage: 'An error occurred. Please try again.',
+                errorMessage: errorMessage,
                 oldInput: { email: req.body.email }
             });
         }
@@ -171,9 +185,19 @@ exports.postSignup = [
             console.error('Registration error:', err);
             console.error('Error stack:', err.stack);
             
-            // More detailed error message for debugging
+            // Provide more specific error messages
             let errorMessage = 'An error occurred. Please try again.';
-            if (process.env.NODE_ENV === 'development') {
+            if (err.code === '23505') {
+                errorMessage = 'Email already exists. Please use a different email or try logging in.';
+            } else if (err.code === '42P01') {
+                errorMessage = 'Database tables not created. Please contact support.';
+            } else if (err.code === '28P01') {
+                errorMessage = 'Database authentication failed. Please contact support.';
+            } else if (err.code === 'ECONNREFUSED') {
+                errorMessage = 'Unable to connect to database. Please try again later.';
+            } else if (err.code === 'ENOTFOUND') {
+                errorMessage = 'Database host not found. Please contact support.';
+            } else if (process.env.NODE_ENV === 'development') {
                 errorMessage += ` Details: ${err.message}`;
             }
             

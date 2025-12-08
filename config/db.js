@@ -20,6 +20,12 @@ const pool = new Pool({
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30000,
     max: 10,
+    // Add reconnection options
+    reconnect: true,
+    // Add SSL configuration for production
+    ssl: process.env.NODE_ENV === 'production' ? {
+        rejectUnauthorized: false
+    } : false,
 });
 
 // Enhanced connection test with better error handling

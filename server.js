@@ -233,8 +233,26 @@ app.post('/profile/update', authenticate, profileController.updateProfile);
 app.post('/profile/change-password', authenticate, profileController.changePassword);
 
 // Health check endpoint
-app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
+app.get('/health', async (req, res) => {
+    try {
+        // Test database connection
+        const db = require('./config/db');
+        await db.query('SELECT NOW()');
+        
+        res.status(200).json({ 
+            status: 'OK', 
+            timestamp: new Date().toISOString(),
+            database: 'connected'
+        });
+    } catch (err) {
+        console.error('Health check failed:', err.message);
+        res.status(500).json({ 
+            status: 'ERROR', 
+            timestamp: new Date().toISOString(),
+            database: 'disconnected',
+            error: err.message
+        });
+    }
 });
 
 // Start server
