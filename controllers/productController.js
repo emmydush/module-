@@ -60,13 +60,15 @@ exports.postAddProduct = async (req, res) => {
     
     try {
         const query = `
-            INSERT INTO products (name, category_id, unit_id, price, stock, barcode)
-            VALUES ($1, $2, $3, $4, $5, $6)
+            INSERT INTO products (business_id, name, category_id, unit_id, price, stock, barcode)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
             RETURNING id
         `;
-        const values = [name, categoryId, unitId, price, stock, barcode];
+        const values = [req.businessId, name, categoryId, unitId, price, stock, barcode];
         await TenantDb.insertWithTenant(req.businessId, query, values);
         
+        // Redirect with success message
+        req.flash('success', 'Product added successfully!');
         res.redirect('/products');
     } catch (err) {
         console.error(err);
@@ -129,11 +131,13 @@ exports.postEditProduct = async (req, res) => {
         const query = `
             UPDATE products 
             SET name = $1, category_id = $2, unit_id = $3, price = $4, stock = $5, barcode = $6
-            WHERE id = $7
+            WHERE id = $7 AND business_id = $8
         `;
-        const values = [name, categoryId, unitId, price, stock, barcode, productId];
+        const values = [name, categoryId, unitId, price, stock, barcode, productId, req.businessId];
         await TenantDb.updateWithTenant(req.businessId, query, values);
         
+        // Redirect with success message
+        req.flash('success', 'Product updated successfully!');
         res.redirect('/products');
     } catch (err) {
         console.error(err);
@@ -164,10 +168,12 @@ exports.deleteProduct = async (req, res) => {
     const productId = req.params.id;
     
     try {
-        await TenantDb.deleteWithTenant(req.businessId, 'DELETE FROM products WHERE id = $1', [productId]);
+        await TenantDb.deleteWithTenant(req.businessId, 'DELETE FROM products WHERE id = $1 AND business_id = $2', [productId, req.businessId]);
+        req.flash('success', 'Product deleted successfully!');
         res.redirect('/products');
     } catch (err) {
         console.error(err);
+        req.flash('error', 'Failed to delete product. Please try again.');
         res.redirect('/products');
     }
 };

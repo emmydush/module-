@@ -2,6 +2,8 @@ const express = require('express');
 const dotenv = require('dotenv');
 const path = require('path');
 const cookieParser = require('cookie-parser');
+const session = require('express-session');
+const flash = require('express-flash');
 
 // Load environment variables
 dotenv.config();
@@ -14,6 +16,18 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Session middleware
+app.use(session({
+    secret: process.env.JWT_SECRET || 'smart_inventory_secret_key',
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: false } // Set to true if using HTTPS
+}));
+
+// Flash middleware
+app.use(flash());
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Set view engine
@@ -47,8 +61,12 @@ const productController = require('./controllers/productController');
 app.get('/products', authenticate, productController.getProducts);
 
 app.get('/products/add', authenticate, productController.getAddProduct);
+app.post('/products/add', authenticate, productController.postAddProduct);
 
 app.get('/products/edit/:id', authenticate, productController.getEditProduct);
+app.post('/products/edit/:id', authenticate, productController.postEditProduct);
+
+app.post('/products/delete/:id', authenticate, productController.deleteProduct);
 
 // Categories routes (protected)
 app.get('/categories', authenticate, async (req, res) => {

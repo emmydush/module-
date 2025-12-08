@@ -1,3 +1,4 @@
+<% layout('layouts/main') -%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -104,11 +105,11 @@
         <!-- Profile Card -->
         <div class="profile-card">
             <div class="profile-img">
-                <img src="/images/user-profile.png" alt="User Photo">
+                <img src="<%= (typeof user !== 'undefined' && user) ? ('https://ui-avatars.com/api/?name=' + encodeURIComponent(user.owner_name) + '&background=007BFF&color=fff&rounded=true') : '/images/user-profile.png' %>" alt="User Photo">
             </div>
             <div class="profile-info">
-                <h5 class="mb-0">John Doe</h5>
-                <p class="mb-0">Administrator</p>
+                <h5 class="mb-0"><%= typeof user !== 'undefined' && user ? user.owner_name : 'John Doe' %></h5>
+                <p class="mb-0"><%= typeof user !== 'undefined' && user ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : 'Administrator' %></p>
             </div>
         </div>
 
@@ -263,6 +264,15 @@
                 </div>
             </div>
             
+            <!-- Display error message if exists -->
+            <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <%= errorMessage %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+            
             <!-- Add Product Form -->
             <div class="product-form-section">
                 <div class="card">
@@ -270,66 +280,50 @@
                         <h5 class="mb-0">Product Details</h5>
                     </div>
                     <div class="card-body">
-                        <form>
+                        <form method="POST" action="/products/add" enctype="multipart/form-data">
                             <div class="row">
                                 <div class="col-md-8">
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
-                                            <label for="productName" class="form-label">Product Name *</label>
-                                            <input type="text" class="form-control" id="productName" placeholder="Enter product name" required>
+                                            <label for="name" class="form-label">Product Name *</label>
+                                            <input type="text" class="form-control" id="name" name="name" placeholder="Enter product name" value="<%= typeof oldInput !== 'undefined' && oldInput.name ? oldInput.name : '' %>" required>
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="productCode" class="form-label">Product Code</label>
-                                            <input type="text" class="form-control" id="productCode" placeholder="Enter product code">
+                                            <label for="barcode" class="form-label">Barcode</label>
+                                            <input type="text" class="form-control" id="barcode" name="barcode" placeholder="Enter barcode" value="<%= typeof oldInput !== 'undefined' && oldInput.barcode ? oldInput.barcode : '' %>">
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="category" class="form-label">Category *</label>
-                                            <select class="form-select" id="category" required>
+                                            <label for="categoryId" class="form-label">Category *</label>
+                                            <select class="form-select" id="categoryId" name="categoryId" required>
                                                 <option selected disabled>Select category</option>
-                                                <option>Electronics</option>
-                                                <option>Clothing</option>
-                                                <option>Groceries</option>
-                                                <option>Furniture</option>
-                                                <option>Books</option>
-                                                <option>Toys</option>
+                                                <% if (typeof categories !== 'undefined' && categories) { %>
+                                                    <% categories.forEach(category => { %>
+                                                        <option value="<%= category.id %>" <%= typeof oldInput !== 'undefined' && oldInput.categoryId == category.id ? 'selected' : '' %>><%= category.name %></option>
+                                                    <% }); %>
+                                                <% } %>
                                             </select>
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="unit" class="form-label">Unit *</label>
-                                            <select class="form-select" id="unit" required>
+                                            <label for="unitId" class="form-label">Unit *</label>
+                                            <select class="form-select" id="unitId" name="unitId" required>
                                                 <option selected disabled>Select unit</option>
-                                                <option>Pcs</option>
-                                                <option>Box</option>
-                                                <option>Kg</option>
-                                                <option>Liter</option>
-                                                <option>Meter</option>
+                                                <% if (typeof units !== 'undefined' && units) { %>
+                                                    <% units.forEach(unit => { %>
+                                                        <option value="<%= unit.id %>" <%= typeof oldInput !== 'undefined' && oldInput.unitId == unit.id ? 'selected' : '' %>><%= unit.name %></option>
+                                                    <% }); %>
+                                                <% } %>
                                             </select>
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="costPrice" class="form-label">Cost Price *</label>
+                                            <label for="price" class="form-label">Selling Price *</label>
                                             <div class="input-group">
                                                 <span class="input-group-text">$</span>
-                                                <input type="number" class="form-control" id="costPrice" placeholder="0.00" step="0.01" required>
+                                                <input type="number" class="form-control" id="price" name="price" placeholder="0.00" step="0.01" value="<%= typeof oldInput !== 'undefined' && oldInput.price ? oldInput.price : '' %>" required>
                                             </div>
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="sellingPrice" class="form-label">Selling Price *</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text">$</span>
-                                                <input type="number" class="form-control" id="sellingPrice" placeholder="0.00" step="0.01" required>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label for="stockQuantity" class="form-label">Initial Stock Quantity *</label>
-                                            <input type="number" class="form-control" id="stockQuantity" placeholder="Enter quantity" min="0" required>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label for="minimumStock" class="form-label">Minimum Stock Level</label>
-                                            <input type="number" class="form-control" id="minimumStock" placeholder="Enter minimum level" min="0">
-                                        </div>
-                                        <div class="col-md-12 mb-3">
-                                            <label for="description" class="form-label">Description</label>
-                                            <textarea class="form-control" id="description" rows="3" placeholder="Enter product description"></textarea>
+                                            <label for="stock" class="form-label">Initial Stock Quantity *</label>
+                                            <input type="number" class="form-control" id="stock" name="stock" placeholder="Enter quantity" min="0" value="<%= typeof oldInput !== 'undefined' && oldInput.stock ? oldInput.stock : '' %>" required>
                                         </div>
                                     </div>
                                 </div>
@@ -342,7 +336,7 @@
                                                 <i class="fas fa-camera"></i>
                                                 <p>Upload Image</p>
                                             </div>
-                                            <input type="file" id="productImage" class="file-input" accept="image/*">
+                                            <input type="file" id="productImage" name="productImage" class="file-input" accept="image/*">
                                         </div>
                                         <div class="mt-2">
                                             <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="document.getElementById('productImage').click()">
@@ -352,14 +346,14 @@
                                     </div>
                                     
                                     <div class="form-check mt-4">
-                                        <input class="form-check-input" type="checkbox" id="trackInventory">
+                                        <input class="form-check-input" type="checkbox" id="trackInventory" name="trackInventory" checked>
                                         <label class="form-check-label" for="trackInventory">
                                             Track Inventory for this product
                                         </label>
                                     </div>
                                     
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                        <input class="form-check-input" type="checkbox" id="isActive" name="isActive" checked>
                                         <label class="form-check-label" for="isActive">
                                             Product is Active
                                         </label>
@@ -398,14 +392,6 @@
                 }
                 reader.readAsDataURL(file);
             }
-        });
-        
-        // Form submission
-        document.querySelector('form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            // In a real application, this would submit the form data to the server
-            alert('Product added successfully!');
-            window.location.href = '/products';
         });
     </script>
 </body>
