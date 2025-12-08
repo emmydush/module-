@@ -38,7 +38,9 @@ jobs:
         cache: 'npm'
         
     - name: Install dependencies
-      run: npm ci
+      run: |
+        npm install
+        npm list || true
       
     - name: Copy environment variables
       run: |
