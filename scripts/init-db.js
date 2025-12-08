@@ -21,7 +21,7 @@ if (missingEnvVars.length > 0) {
 
 console.log('📋 Environment variables validated');
 
-// Database configuration
+// Database configuration with Render compatibility
 const dbConfig = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
@@ -30,6 +30,9 @@ const dbConfig = {
     password: process.env.DB_PASSWORD,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30000,
+    ssl: {
+        rejectUnauthorized: false
+    },
 };
 
 console.log('🔌 Database configuration:', {
@@ -200,8 +203,9 @@ async function initializeDatabase() {
         // Provide specific troubleshooting advice
         if (err.code === 'ECONNREFUSED') {
             console.error('🔧 Connection refused. Check if the database server is running.');
-        } else if (err.code === 'ENOTFOUND') {
-            console.error('🔧 Host not found. Check DB_HOST configuration.');
+        } else if (err.code === 'ENOTFOUND' || err.code === 'EAI_AGAIN') {
+            console.error('🔧 DNS resolution issue. This is expected when running locally with Render database.');
+            console.error('💡 The application should work correctly when deployed to Render.');
         } else if (err.code === '28P01') {
             console.error('🔧 Authentication failed. Check DB_USER and DB_PASSWORD.');
         } else if (err.code === '3D000') {
