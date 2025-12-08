@@ -1261,12 +1261,13 @@ body.page-transition {
 
 @media (max-width: 768px) {
     .sidebar {
-        width: 0;
+        width: 260px;
+        transform: translateX(-100%);
         overflow: hidden;
     }
     
     .sidebar.active {
-        width: 260px;
+        transform: translateX(0);
         overflow: visible;
     }
     
