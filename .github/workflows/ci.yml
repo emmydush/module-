@@ -52,8 +52,18 @@ jobs:
         echo "DB_USER=postgres" >> $GITHUB_ENV
         echo "DB_PASSWORD=postgres" >> $GITHUB_ENV
         
+    - name: Wait for PostgreSQL to be ready
+      run: |
+        until pg_isready -h localhost -p 5432 -U postgres; do
+          echo "Waiting for PostgreSQL..."
+          sleep 2
+        done
+        
     - name: Run database migrations
-      run: npm run migrate
+      run: |
+        echo "Running migrations..."
+        npm run migrate
+        echo "Migrations completed"
       env:
         PORT: 3000
         JWT_SECRET: test_secret_key
