@@ -1,1 +1,12 @@
-node_modules/
+*.log
+*.cache
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.tmp
+
+.config/

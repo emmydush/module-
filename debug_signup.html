@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Signup</title>
+</head>
+<body>
+    <h2>Debug Registration Form</h2>
+    <form id="registerForm">
+        <div>
+            <label for="registerFullName">Full Name:</label>
+            <input type="text" id="registerFullName" value="Test User" required>
+        </div>
+        <div>
+            <label for="registerUsername">Username:</label>
+            <input type="text" id="registerUsername" value="testuser_debug" required>
+        </div>
+        <div>
+            <label for="registerEmail">Email:</label>
+            <input type="email" id="registerEmail" value="test@debug.com" required>
+        </div>
+        <div>
+            <label for="registerPassword">Password:</label>
+            <input type="password" id="registerPassword" value="password123" required>
+        </div>
+        <div>
+            <label for="registerConfirmPassword">Confirm Password:</label>
+            <input type="password" id="registerConfirmPassword" value="password123" required>
+        </div>
+        <button type="submit" class="btn-submit">Create Account</button>
+    </form>
+    
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            console.log('Form submitted');
+            document.getElementById('result').innerHTML = '<p>Form submitted - check console</p>';
+            
+            const fullName = document.getElementById('registerFullName').value.trim();
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            const formData = {
+                full_name: fullName,
+                username: username,
+                email: email,
+                password: password
+            };
+            
+            console.log('Sending data:', formData);
+            
+            try {
+                const response = await fetch('api/auth/signup.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                console.log('Response:', result);
+                document.getElementById('result').innerHTML = '<pre>' + JSON.stringify(result, null, 2) + '</pre>';
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = '<p>Error: ' + error.message + '</p>';
+            }
+        });
+    </script>
+</body>
+</html>
